@@ -1,0 +1,56 @@
+// Pemilik: Role 3 (Database & DevOps). Penjelasan lengkap: docs/panduan/03-database-devops.md
+//
+// Catatan penting: aturan "saldo tidak boleh minus" juga dijaga di level database
+// lewat CHECK constraint di prisma/migrations/..._init/migration.sql
+// (Prisma tidak bisa menulis CHECK di file ini).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum TransactionType {
+  TOPUP    // admin mengisi saldo pengguna
+  TRANSFER // pengguna mengirim saldo ke pengguna lain (mis. kantin)
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(USER)
+  balance      Int      @default(0) // dalam rupiah, tanpa desimal
+  createdAt    DateTime @default(now())
+
+  sent     Transaction[] @relation("sent")
+  received Transaction[] @relation("received")
+}
+
+model Transaction {
+  id             Int             @id @default(autoincrement())
+  type           TransactionType
+  amount         Int
+  note           String?
+  // Kunci anti dobel: request yang sama selalu membawa key yang sama.
+  // UNIQUE di sini membuat database menolak transaksi kedua dengan key yang sama.
+  idempotencyKey String          @unique
+  fromUserId     Int?            // null untuk TOPUP
+  toUserId       Int
+  createdAt      DateTime        @default(now())
+
+  fromUser User? @relation("sent", fields: [fromUserId], references: [id])
+  toUser   User  @relation("received", fields: [toUserId], references: [id])
+
+  @@index([fromUserId])
+  @@index([toUserId])
+}
