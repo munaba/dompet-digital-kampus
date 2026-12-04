@@ -2,7 +2,7 @@
 
 Tugasmu: dua halaman admin, lalu memimpin penyusunan dokumen arsitektur, rencana kerja, dan video demo.
 
-Baca dulu bagian "Konsep singkat React" di `04-frontend-pengguna.md`.
+Baca dulu bagian "Konsep singkat React" dan "JavaScript atau TypeScript?" di `04-frontend-pengguna.md`. Halaman admin boleh ditulis sebagai `.tsx`.
 
 ## Halaman Top Up
 File: `frontend/src/pages/AdminTopup.jsx`. Endpoint: `POST /admin/topup` (dibuat Role 2).

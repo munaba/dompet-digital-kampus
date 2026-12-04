@@ -24,6 +24,14 @@ Aturan di project ini:
 
 Tutorial React resmi (bahasa Inggris, singkat): https://react.dev/learn
 
+### JavaScript atau TypeScript?
+Keduanya boleh dan bisa dicampur dalam project yang sama:
+- File `.jsx`: JavaScript biasa. Pilih ini kalau baru belajar.
+- File `.tsx`: TypeScript. Contoh: `useState<Tx[]>([])` dengan `type Tx = { id: number; amount: number }`.
+- Mengubah halaman dari `.jsx` ke `.tsx`: ganti ekstensi file, lalu sesuaikan `import` di `src/App.jsx`.
+- Cek error tipe: `npm run typecheck` di folder `frontend`. Aplikasi tetap bisa jalan walaupun ada error tipe, tapi sebaiknya dibereskan sebelum PR.
+- File yang sudah ada tidak perlu diubah ke TypeScript.
+
 ## Halaman Saldo & Riwayat
 File: `frontend/src/pages/Wallet.jsx`. Endpoint dibuat Role 2, jadi selama belum jadi akan muncul pesan "Belum dibuat". Koordinasi dengan Role 2.
 
