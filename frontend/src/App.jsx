@@ -1,12 +1,13 @@
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
+import { useTheme } from './theme.ts';
 import Login from './pages/Login.jsx';
 import Home from './pages/Home.jsx';
 import Wallet from './pages/Wallet.jsx';
 import Pay from './pages/Pay.jsx';
 import AdminUsers from './pages/AdminUsers.jsx';
-import AdminTopup from './pages/AdminTopup.jsx';
-import AdminTransactions from './pages/AdminTransactions.jsx';
+import AdminTopup from './pages/AdminTopup.tsx';
+import AdminTransactions from './pages/AdminTransactions.tsx';
 
 // Daftar menu + halaman. Tambah halaman baru cukup di sini.
 // roles: siapa yang boleh melihat menu dan membuka halamannya.
@@ -21,6 +22,7 @@ const PAGES = [
 
 export default function App() {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   if (!user) {
     return (
@@ -45,6 +47,14 @@ export default function App() {
         <span>
           {user.name} ({user.role})
         </span>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
+          title={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+        >
+          {theme === 'dark' ? 'Terang' : 'Gelap'}
+        </button>
         <button onClick={logout}>Logout</button>
       </nav>
       <main>
