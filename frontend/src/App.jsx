@@ -5,8 +5,8 @@ import Home from './pages/Home.jsx';
 import Wallet from './pages/Wallet.jsx';
 import Pay from './pages/Pay.jsx';
 import AdminUsers from './pages/AdminUsers.jsx';
-import AdminTopup from './pages/AdminTopup.jsx';
-import AdminTransactions from './pages/AdminTransactions.jsx';
+import AdminTopup from './pages/AdminTopup.tsx';
+import AdminTransactions from './pages/AdminTransactions.tsx';
 
 // Daftar menu + halaman. Tambah halaman baru cukup di sini.
 // roles: siapa yang boleh melihat menu dan membuka halamannya.
