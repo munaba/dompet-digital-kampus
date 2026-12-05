@@ -1,10 +1,139 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Material Design 3 (M3) Design Tokens — Light Scheme (BINUSMAYA-inspired: #008FD5 + #F29100) */
+@theme {
+  /* Primary */
+  --color-primary: #008fd5;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #d1eeff;
+  --color-on-primary-container: #00344f;
+
+  /* Secondary */
+  --color-secondary: #4e6172;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #dce8f2;
+  --color-on-secondary-container: #142534;
+
+  /* Tertiary (BINUS Orange) */
+  --color-tertiary: #f29100;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #ffe5bf;
+  --color-on-tertiary-container: #3d2100;
+
+  /* Error */
+  --color-error: #c62828;
+  --color-on-error: #ffffff;
+  --color-error-container: #fce8e6;
+  --color-on-error-container: #5c1010;
+
+  /* Success (semantic extension for wallet transactions) */
+  --color-success: #1b873f;
+  --color-success-container: #e8f7ed;
+  --color-on-success-container: #0b3d1c;
+
+  /* Tonal Surfaces */
+  --color-surface: #f5f7fa;
+  --color-surface-dim: #d8dee6;
+  --color-surface-bright: #ffffff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #eef2f6;
+  --color-surface-container: #e7ecf2;
+  --color-surface-container-high: #dfe6ee;
+  --color-surface-container-highest: #d6dfea;
+  --color-on-surface: #1f2937;
+  --color-on-surface-variant: #5f6874;
+
+  /* Outline & Inverse */
+  --color-outline: #7a8694;
+  --color-outline-variant: #dce2ea;
+  --color-inverse-surface: #1f2937;
+  --color-inverse-on-surface: #f1f5f9;
+  --color-inverse-primary: #66c7ff;
+
+  /* Typography */
+  --font-sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* M3 Shape Scale */
+  --radius-m3-xs: 4px;
+  --radius-m3-sm: 8px;
+  --radius-m3-md: 12px;
+  --radius-m3-lg: 16px;
+  --radius-m3-xl: 28px;
+
+  /* M3 Elevation */
+  --shadow-elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.14), 0 1px 3px 1px rgb(0 0 0 / 0.08);
+  --shadow-elevation-2: 0 1px 2px 0 rgb(0 0 0 / 0.16), 0 2px 6px 2px rgb(0 0 0 / 0.09);
+  --shadow-elevation-3: 0 1px 3px 0 rgb(0 0 0 / 0.16), 0 4px 8px 3px rgb(0 0 0 / 0.10);
+}
+
+:root {
+  --nav-bg: #008fd5;
+  --nav-fg: #ffffff;
+  --nav-link: #e0f4ff;
+  --nav-border: #0077b3;
+  --nav-active-accent: #f29100;
+}
+
+/* Material Design 3 Dark Scheme */
+:root.dark {
+  --color-primary: #66c7ff;
+  --color-on-primary: #00344f;
+  --color-primary-container: #004b70;
+  --color-on-primary-container: #cbebff;
+
+  --color-secondary: #b4c8db;
+  --color-on-secondary: #1e3140;
+  --color-secondary-container: #354858;
+  --color-on-secondary-container: #d0e4f7;
+
+  --color-tertiary: #ffb74d;
+  --color-on-tertiary: #462600;
+  --color-tertiary-container: #643900;
+  --color-on-tertiary-container: #ffdcba;
+
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
+
+  --color-success: #6ee7a0;
+  --color-success-container: #0e4429;
+  --color-on-success-container: #bbf7d0;
+
+  --color-surface: #0f1419;
+  --color-surface-dim: #0a0e12;
+  --color-surface-bright: #232d3a;
+  --color-surface-container-lowest: #161c24;
+  --color-surface-container-low: #1a222c;
+  --color-surface-container: #202935;
+  --color-surface-container-high: #273240;
+  --color-surface-container-highest: #303d4e;
+  --color-on-surface: #e3e8ef;
+  --color-on-surface-variant: #9aa6b5;
+
+  --color-outline: #697687;
+  --color-outline-variant: #2e3a48;
+  --color-inverse-surface: #e3e8ef;
+  --color-inverse-on-surface: #191c20;
+  --color-inverse-primary: #008fd5;
+
+  --shadow-elevation-1: 0 1px 3px 0 rgb(0 0 0 / 0.40), 0 1px 2px 0 rgb(0 0 0 / 0.30);
+  --shadow-elevation-2: 0 2px 6px 2px rgb(0 0 0 / 0.45), 0 1px 2px 0 rgb(0 0 0 / 0.35);
+  --shadow-elevation-3: 0 4px 10px 3px rgb(0 0 0 / 0.50), 0 1px 3px 0 rgb(0 0 0 / 0.40);
+
+  --nav-bg: #161c24;
+  --nav-fg: #e3e8ef;
+  --nav-link: #9aa6b5;
+  --nav-border: #2e3a48;
+  --nav-active-accent: #ffb74d;
+}
 
 @layer base {
   :root {
-    font-family: system-ui, sans-serif;
-    color: #1f2937;
-    background: #f9fafb;
+    font-family: var(--font-sans);
+    color: var(--color-on-surface);
+    background: var(--color-surface);
   }
   body { margin: 0; }
   h1 { font-size: 2rem; font-weight: 700; margin: 0.67em 0; }
@@ -15,28 +144,168 @@
     gap: 1rem;
     align-items: center;
     padding: 0.75rem 1.5rem;
-    background: #1e3a5f;
-    color: #fff;
+    background: var(--nav-bg);
+    color: var(--nav-fg);
+    border-bottom: 1px solid var(--nav-border);
   }
-  nav a { color: #cbd5e1; text-decoration: none; }
-  nav a.active { color: #fff; font-weight: 600; }
+  nav a { color: var(--nav-link); text-decoration: none; }
+  nav a.active {
+    color: var(--nav-fg);
+    font-weight: 600;
+    border-bottom: 2px solid var(--nav-active-accent);
+    padding-bottom: 2px;
+  }
   main { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
   main.narrow { max-width: 360px; margin-top: 10vh; }
   form { display: grid; gap: 0.75rem; }
   label { display: grid; gap: 0.25rem; }
-  input, button { font: inherit; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid #cbd5e1; }
-  button { background: #1e3a5f; color: #fff; border: none; cursor: pointer; }
+  input, select, button {
+    font: inherit;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-m3-sm);
+    border: 1px solid var(--color-outline-variant);
+  }
+  input, select {
+    background: var(--color-surface-container-lowest);
+    color: var(--color-on-surface);
+  }
+  button {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    border: none;
+    border-radius: 9999px;
+    cursor: pointer;
+  }
   button:disabled { opacity: 0.6; cursor: wait; }
-  nav button { background: transparent; border: 1px solid #cbd5e1; }
-  table { width: 100%; border-collapse: collapse; background: #fff; }
-  th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #e5e7eb; }
+  nav button {
+    background: transparent;
+    color: var(--nav-fg);
+    border: 1px solid color-mix(in srgb, var(--nav-fg) 45%, transparent);
+  }
+  table { width: 100%; border-collapse: collapse; background: var(--color-surface-container-lowest); }
+  th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--color-outline-variant); }
 }
 
 @layer components {
+  /* Legacy helper classes kept compatible for existing .jsx pages */
   .spacer { flex: 1; }
-  .error { color: #b91c1c; background: #fee2e2; padding: 0.5rem 0.75rem; border-radius: 6px; }
-  .card { background: #fff; padding: 1.25rem; border-radius: 8px; border: 1px solid #e5e7eb; max-width: 420px; }
-  .success { color: #166534; background: #dcfce7; padding: 0.5rem 0.75rem; border-radius: 6px; }
+  .error {
+    color: var(--color-on-error-container);
+    background: var(--color-error-container);
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-m3-md);
+  }
+  .card {
+    background: var(--color-surface-container-lowest);
+    padding: 1.25rem;
+    border-radius: var(--radius-m3-lg);
+    border: 1px solid var(--color-outline-variant);
+    max-width: 420px;
+  }
+  .success {
+    color: var(--color-on-success-container);
+    background: var(--color-success-container);
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-m3-md);
+  }
   .big { font-size: 2rem; font-weight: 700; margin: 0.5rem 0; }
-  .muted { color: #6b7280; }
+  .muted { color: var(--color-on-surface-variant); }
+
+  /* Material Design 3 reusable component primitives */
+  .m3-card {
+    background: var(--color-surface-container-lowest);
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--radius-m3-lg);
+    padding: 1.5rem;
+  }
+  .m3-card-tonal {
+    background: var(--color-surface-container-low);
+    border-radius: var(--radius-m3-lg);
+    padding: 1.5rem;
+  }
+  .m3-btn-filled {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    border: none;
+    border-radius: 9999px;
+    padding: 0.625rem 1.5rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: box-shadow 150ms ease, filter 150ms ease;
+  }
+  .m3-btn-filled:hover:not(:disabled) {
+    box-shadow: var(--shadow-elevation-1);
+    filter: brightness(1.08);
+  }
+  .m3-btn-tonal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--color-secondary-container);
+    color: var(--color-on-secondary-container);
+    border: none;
+    border-radius: 9999px;
+    padding: 0.625rem 1.5rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .m3-btn-outlined {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: var(--color-primary);
+    border: 1px solid var(--color-outline);
+    border-radius: 9999px;
+    padding: 0.625rem 1.5rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .m3-btn-accent {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--color-tertiary);
+    color: var(--color-on-tertiary);
+    border: none;
+    border-radius: 9999px;
+    padding: 0.625rem 1.5rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: box-shadow 150ms ease, filter 150ms ease;
+  }
+  .m3-btn-accent:hover:not(:disabled) {
+    box-shadow: var(--shadow-elevation-1);
+    filter: brightness(1.05);
+  }
+  .m3-input {
+    width: 100%;
+    background: var(--color-surface-container-lowest);
+    color: var(--color-on-surface);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-m3-xs);
+    padding: 0.625rem 0.875rem;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .m3-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 20%, transparent);
+  }
+  .m3-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: var(--radius-m3-sm);
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
 }

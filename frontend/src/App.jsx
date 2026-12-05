@@ -1,5 +1,6 @@
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
+import { useTheme } from './theme.ts';
 import Login from './pages/Login.jsx';
 import Home from './pages/Home.jsx';
 import Wallet from './pages/Wallet.jsx';
@@ -21,6 +22,7 @@ const PAGES = [
 
 export default function App() {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   if (!user) {
     return (
@@ -45,6 +47,14 @@ export default function App() {
         <span>
           {user.name} ({user.role})
         </span>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
+          title={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+        >
+          {theme === 'dark' ? 'Terang' : 'Gelap'}
+        </button>
         <button onClick={logout}>Logout</button>
       </nav>
       <main>
