@@ -1,4 +1,5 @@
-# Menjalankan PostgreSQL untuk development. Password dibaca dari file .env di folder ini.
+# Menjalankan seluruh aplikasi: docker compose up --build
+# Nilai rahasia (password, JWT) dibaca dari file .env di folder ini (salin dari .env.example).
 services:
   db:
     image: postgres:16
@@ -7,9 +8,48 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di file .env}
       POSTGRES_DB: app_db
     ports:
-      - "5432:5432"
+      # Untuk akses dari laptop (mis. backend tanpa Docker / prisma studio). Ganti POSTGRES_PORT jika 5432 sudah terpakai.
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Sehat = PostgreSQL sudah siap menerima koneksi
+      test: ["CMD-SHELL", "pg_isready -U app -d app_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      # Host "db" = nama service di atas (bukan localhost, karena backend berjalan di container lain)
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@db:5432/app_db
+      JWT_SECRET: ${JWT_SECRET:?Isi JWT_SECRET di file .env}
+      PORT: 3000
+      CORS_ORIGIN: http://localhost:5173
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy # tunggu healthcheck db lolos dulu
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Dipanggil oleh browser di laptop, jadi pakai localhost
+        VITE_API_URL: http://localhost:3000/api
+    ports:
+      - "5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   pgdata:
