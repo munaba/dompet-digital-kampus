@@ -41,10 +41,7 @@
           },
           "role": {
             "type": "string",
-            "enum": [
-              "ADMIN",
-              "USER"
-            ]
+            "enum": ["ADMIN", "USER"]
           }
         }
       },
@@ -56,10 +53,7 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "TOPUP",
-              "TRANSFER"
-            ]
+            "enum": ["TOPUP", "TRANSFER"]
           },
           "amount": {
             "type": "integer"
@@ -89,9 +83,7 @@
   "paths": {
     "/auth/login": {
       "post": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "summary": "Login, mengembalikan JWT",
         "requestBody": {
           "required": true,
@@ -99,10 +91,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "email",
-                  "password"
-                ],
+                "required": ["email", "password"],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -161,9 +150,7 @@
     },
     "/auth/me": {
       "get": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "summary": "Data pengguna yang sedang login",
         "security": [
           {
@@ -189,9 +176,7 @@
     },
     "/admin/users": {
       "get": {
-        "tags": [
-          "Admin"
-        ],
+        "tags": ["Admin"],
         "summary": "Daftar semua pengguna (khusus admin)",
         "security": [
           {
@@ -223,9 +208,7 @@
     },
     "/wallet/transfer": {
       "post": {
-        "tags": [
-          "Pengguna"
-        ],
+        "tags": ["Pengguna"],
         "summary": "Bayar / kirim saldo (anti klik dua kali)",
         "security": [
           {
@@ -250,10 +233,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "toEmail",
-                  "amount"
-                ],
+                "required": ["toEmail", "amount"],
                 "properties": {
                   "toEmail": {
                     "type": "string",
@@ -360,10 +340,8 @@
     },
     "/wallet": {
       "get": {
-        "tags": [
-          "Pengguna"
-        ],
-        "summary": "Saldo saya (TODO Role 2)",
+        "tags": ["Pengguna"],
+        "summary": "Saldo saya",
         "security": [
           {
             "bearer": []
@@ -371,7 +349,20 @@
         ],
         "responses": {
           "200": {
-            "description": "{ balance }"
+            "description": "{ balance }",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "balance": {
+                      "type": "integer",
+                      "example": 50000
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "description": "Belum login",
@@ -388,10 +379,8 @@
     },
     "/wallet/transactions": {
       "get": {
-        "tags": [
-          "Pengguna"
-        ],
-        "summary": "Riwayat transaksi saya (TODO Role 2)",
+        "tags": ["Pengguna"],
+        "summary": "Riwayat transaksi saya",
         "security": [
           {
             "bearer": []
@@ -399,7 +388,50 @@
         ],
         "responses": {
           "200": {
-            "description": "Daftar transaksi masuk dan keluar"
+            "description": "Daftar transaksi masuk dan keluar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "example": 1
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": ["TOPUP", "TRANSFER"],
+                        "example": "TRANSFER"
+                      },
+                      "amount": {
+                        "type": "integer",
+                        "example": 15000
+                      },
+                      "note": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Nasi goreng"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": ["IN", "OUT"],
+                        "example": "OUT"
+                      },
+                      "counterparty": {
+                        "type": "string",
+                        "example": "Kantin Kampus"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "description": "Belum login",
@@ -416,9 +448,7 @@
     },
     "/admin/topup": {
       "post": {
-        "tags": [
-          "Admin"
-        ],
+        "tags": ["Admin"],
         "summary": "Top up saldo pengguna (TODO Role 2)",
         "security": [
           {
@@ -443,10 +473,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "toEmail",
-                  "amount"
-                ],
+                "required": ["toEmail", "amount"],
                 "properties": {
                   "toEmail": {
                     "type": "string",
@@ -507,9 +534,7 @@
     },
     "/admin/transactions": {
       "get": {
-        "tags": [
-          "Admin"
-        ],
+        "tags": ["Admin"],
         "summary": "Semua transaksi (TODO Role 2)",
         "security": [
           {

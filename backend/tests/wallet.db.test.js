@@ -99,3 +99,77 @@ describe('Transfer gagal di tengah jalan', () => {
     expect(await balanceOf(sender)).toBe(75000);
   });
 });
+
+describe('Saldo dan riwayat transaksi', () => {
+  test('GET /api/wallet mengembalikan saldo pengguna', async () => {
+    const before = await request(app)
+      .get('/api/wallet')
+      .set('Authorization', `Bearer ${tokenOf(sender)}`);
+    expect(before.status).toBe(200);
+    expect(before.body).toEqual({ balance: 100000 });
+
+    await pay(randomUUID(), 25000);
+
+    const after = await request(app)
+      .get('/api/wallet')
+      .set('Authorization', `Bearer ${tokenOf(sender)}`);
+    expect(after.status).toBe(200);
+    expect(after.body).toEqual({ balance: 75000 });
+  });
+
+  test('GET /api/wallet/transactions menampilkan top up dan transfer masuk/keluar terbaru dulu', async () => {
+    const empty = await request(app)
+      .get('/api/wallet/transactions')
+      .set('Authorization', `Bearer ${tokenOf(sender)}`);
+    expect(empty.status).toBe(200);
+    expect(empty.body).toEqual([]);
+
+    const topup = await prisma.transaction.create({
+      data: {
+        type: 'TOPUP',
+        amount: 50000,
+        note: 'Top up awal',
+        idempotencyKey: randomUUID(),
+        toUserId: sender.id,
+      },
+    });
+    const transferRes = await pay(randomUUID(), 25000);
+    expect(transferRes.status).toBe(201);
+
+    const senderHistory = await request(app)
+      .get('/api/wallet/transactions')
+      .set('Authorization', `Bearer ${tokenOf(sender)}`);
+    expect(senderHistory.status).toBe(200);
+    expect(senderHistory.body).toHaveLength(2);
+    expect(senderHistory.body[0]).toMatchObject({
+      id: transferRes.body.transaction.id,
+      type: 'TRANSFER',
+      amount: 25000,
+      note: 'Makan siang',
+      direction: 'OUT',
+      counterparty: 'Kantin',
+    });
+    expect(senderHistory.body[1]).toMatchObject({
+      id: topup.id,
+      type: 'TOPUP',
+      amount: 50000,
+      note: 'Top up awal',
+      direction: 'IN',
+      counterparty: 'Top up admin',
+    });
+
+    const receiverHistory = await request(app)
+      .get('/api/wallet/transactions')
+      .set('Authorization', `Bearer ${tokenOf(receiver)}`);
+    expect(receiverHistory.status).toBe(200);
+    expect(receiverHistory.body).toHaveLength(1);
+    expect(receiverHistory.body[0]).toMatchObject({
+      id: transferRes.body.transaction.id,
+      type: 'TRANSFER',
+      amount: 25000,
+      note: 'Makan siang',
+      direction: 'IN',
+      counterparty: 'Pengirim',
+    });
+  });
+});
