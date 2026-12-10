@@ -47,8 +47,8 @@ export default function Login() {
           aria-label={theme === 'dark' ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-surface-container-lowest text-on-surface border border-outline-variant"
         >
-          {theme === 'dark' ? <SunIcon className="w-4 h-4 text-tertiary" /> : <MoonIcon className="w-4 h-4 text-primary" />}
-          <span>{theme === 'dark' ? 'Terang' : 'Gelap'}</span>
+          {theme === 'dark' ? <MoonIcon className="w-4 h-4 text-primary" /> : <SunIcon className="w-4 h-4 text-tertiary" />}
+          <span>{theme === 'dark' ? 'Gelap' : 'Terang'}</span>
         </button>
       </div>
 

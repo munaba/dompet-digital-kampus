@@ -15,7 +15,6 @@ import {
   GroupIcon,
   RefreshIcon,
   SearchIcon,
-  ShieldCheckIcon,
   WalletIcon,
 } from '../components/Icons.tsx';
 
@@ -175,7 +174,7 @@ export default function AdminTopup() {
       </div>
 
       {/* M3 KPI Summary Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="rounded-m3-lg bg-surface-container-lowest border border-outline-variant p-4 flex items-center gap-3.5 shadow-elevation-1">
           <div className="w-11 h-11 rounded-m3-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
             <GroupIcon className="w-6 h-6" />
@@ -197,16 +196,6 @@ export default function AdminTopup() {
             <div className="text-xl font-bold text-on-surface tabular-nums truncate">
               {users ? rupiah(totalBalance) : '...'}
             </div>
-          </div>
-        </div>
-
-        <div className="rounded-m3-lg bg-surface-container-lowest border border-outline-variant p-4 flex items-center gap-3.5 shadow-elevation-1">
-          <div className="w-11 h-11 rounded-m3-md bg-success-container text-on-success-container flex items-center justify-center shrink-0">
-            <ShieldCheckIcon className="w-6 h-6" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-xs font-medium text-on-surface-variant">Proteksi Duplikat</div>
-            <div className="text-sm font-semibold text-success">Idempotency-Key Aktif</div>
           </div>
         </div>
       </div>
@@ -351,14 +340,6 @@ export default function AdminTopup() {
               <AddCardIcon className="w-5 h-5" />
               <span>{sending ? 'Memproses...' : 'Top Up'}</span>
             </button>
-
-            <p className="m-0 text-xs text-on-surface-variant leading-relaxed bg-surface-container-low rounded-m3-sm px-3 py-2.5">
-              Tombol otomatis terkunci selama proses berlangsung dan setiap niat top up dilindungi header{' '}
-              <code className="font-mono text-[11px] px-1 py-0.5 rounded bg-surface-container">
-                Idempotency-Key
-              </code>
-              .
-            </p>
           </form>
         </section>
 
