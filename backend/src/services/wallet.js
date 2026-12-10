@@ -94,8 +94,7 @@ async function replay({ fromUserId, amount, idempotencyKey }) {
   return { transaction: existing, replayed: true };
 }
 
-// TODO(Role 2): top up oleh admin. Lihat docs/panduan/02-backend.md bagian "Top up".
-// Mirip transfer, tapi tanpa memotong saldo siapa pun (fromUserId = null).
+// Top up oleh admin: mirip transfer, tapi tanpa memotong saldo siapa pun (fromUserId = null).
 async function topUp({ toEmail, amount, note, idempotencyKey }) {
   try {
     const transaction = await prisma.$transaction(async (tx) => {
@@ -123,9 +122,24 @@ async function topUp({ toEmail, amount, note, idempotencyKey }) {
       err instanceof Prisma.PrismaClientKnownRequestError &&
       err.code === "P2002"
     ) {
-      const existing = await prisma.transaction.findUnique({
-        where: { idempotencyKey },
-      });
+      const [existing, target] = await Promise.all([
+        prisma.transaction.findUnique({ where: { idempotencyKey } }),
+        prisma.user.findUnique({
+          where: { email: toEmail },
+          select: { id: true },
+        }),
+      ]);
+      if (
+        !existing ||
+        existing.type !== "TOPUP" ||
+        existing.amount !== amount ||
+        existing.toUserId !== target?.id
+      ) {
+        throw new HttpError(
+          409,
+          "Idempotency-Key sudah dipakai untuk request lain",
+        );
+      }
       return { transaction: existing, replayed: true };
     }
     throw err;
