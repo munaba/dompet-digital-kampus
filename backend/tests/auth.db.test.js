@@ -31,13 +31,13 @@ describe('Login dengan akun seed', () => {
     expect(res.status).toBe(401);
   });
 
-  test('ubah password gagal jika password saat ini salah -> 401', async () => {
+  test('ubah password gagal jika password saat ini salah -> 400 (bukan 401, supaya tidak logout)', async () => {
     const logged = await login('user2@demo.test');
     const res = await request(app)
       .post('/api/auth/change-password')
       .set('Authorization', `Bearer ${logged.body.token}`)
       .send({ currentPassword: 'salah', newPassword: 'passwordBaru123' });
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(400);
   });
 
   test('ubah password berhasil lalu bisa login dengan password baru', async () => {

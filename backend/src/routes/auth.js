@@ -42,7 +42,7 @@ router.post('/change-password', requireAuth, async (req, res) => {
   const user = await prisma.user.findUnique({ where: { id: req.user.id } });
   if (!user) throw new HttpError(404, 'Pengguna tidak ditemukan');
   if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
-    throw new HttpError(401, 'Password saat ini salah');
+    throw new HttpError(400, 'Password saat ini salah');
   }
   if (currentPassword === newPassword) {
     throw new HttpError(400, 'Password baru harus berbeda dari password saat ini');
