@@ -41,10 +41,7 @@
           },
           "role": {
             "type": "string",
-            "enum": [
-              "ADMIN",
-              "USER"
-            ]
+            "enum": ["ADMIN", "USER"]
           }
         }
       },
@@ -56,10 +53,7 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "TOPUP",
-              "TRANSFER"
-            ]
+            "enum": ["TOPUP", "TRANSFER"]
           },
           "amount": {
             "type": "integer"
@@ -89,9 +83,7 @@
   "paths": {
     "/auth/login": {
       "post": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "summary": "Login, mengembalikan JWT",
         "requestBody": {
           "required": true,
@@ -99,10 +91,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "email",
-                  "password"
-                ],
+                "required": ["email", "password"],
                 "properties": {
                   "email": {
                     "type": "string",
@@ -161,9 +150,7 @@
     },
     "/auth/me": {
       "get": {
-        "tags": [
-          "Auth"
-        ],
+        "tags": ["Auth"],
         "summary": "Data pengguna yang sedang login",
         "security": [
           {
@@ -187,11 +174,85 @@
         }
       }
     },
+    "/auth/change-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Ubah password pengguna yang sedang login",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "currentPassword",
+                  "newPassword"
+                ],
+                "properties": {
+                  "currentPassword": {
+                    "type": "string",
+                    "example": "password123"
+                  },
+                  "newPassword": {
+                    "type": "string",
+                    "minLength": 6,
+                    "example": "passwordBaru123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password berhasil diubah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Password berhasil diubah"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input tidak valid, password saat ini salah, atau password baru sama dengan password lama",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/users": {
       "get": {
-        "tags": [
-          "Admin"
-        ],
+        "tags": ["Admin"],
         "summary": "Daftar semua pengguna (khusus admin)",
         "security": [
           {
@@ -223,9 +284,7 @@
     },
     "/wallet/transfer": {
       "post": {
-        "tags": [
-          "Pengguna"
-        ],
+        "tags": ["Pengguna"],
         "summary": "Bayar / kirim saldo (anti klik dua kali)",
         "security": [
           {
@@ -250,10 +309,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "toEmail",
-                  "amount"
-                ],
+                "required": ["toEmail", "amount"],
                 "properties": {
                   "toEmail": {
                     "type": "string",
@@ -360,10 +416,8 @@
     },
     "/wallet": {
       "get": {
-        "tags": [
-          "Pengguna"
-        ],
-        "summary": "Saldo saya (TODO Role 2)",
+        "tags": ["Pengguna"],
+        "summary": "Saldo saya",
         "security": [
           {
             "bearer": []
@@ -371,7 +425,20 @@
         ],
         "responses": {
           "200": {
-            "description": "{ balance }"
+            "description": "{ balance }",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "balance": {
+                      "type": "integer",
+                      "example": 50000
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "description": "Belum login",
@@ -388,10 +455,8 @@
     },
     "/wallet/transactions": {
       "get": {
-        "tags": [
-          "Pengguna"
-        ],
-        "summary": "Riwayat transaksi saya (TODO Role 2)",
+        "tags": ["Pengguna"],
+        "summary": "Riwayat transaksi saya",
         "security": [
           {
             "bearer": []
@@ -399,7 +464,50 @@
         ],
         "responses": {
           "200": {
-            "description": "Daftar transaksi masuk dan keluar"
+            "description": "Daftar transaksi masuk dan keluar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "example": 1
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": ["TOPUP", "TRANSFER"],
+                        "example": "TRANSFER"
+                      },
+                      "amount": {
+                        "type": "integer",
+                        "example": 15000
+                      },
+                      "note": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Nasi goreng"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": ["IN", "OUT"],
+                        "example": "OUT"
+                      },
+                      "counterparty": {
+                        "type": "string",
+                        "example": "Kantin Kampus"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "description": "Belum login",
@@ -416,10 +524,8 @@
     },
     "/admin/topup": {
       "post": {
-        "tags": [
-          "Admin"
-        ],
-        "summary": "Top up saldo pengguna (TODO Role 2)",
+        "tags": ["Admin"],
+        "summary": "Top up saldo pengguna",
         "security": [
           {
             "bearer": []
@@ -430,7 +536,7 @@
             "name": "Idempotency-Key",
             "in": "header",
             "required": true,
-            "description": "UUID unik per niat bayar. Kirim key yang SAMA saat mengulang request.",
+            "description": "UUID unik per niat top up. Kirim key yang SAMA saat mengulang request.",
             "schema": {
               "type": "string",
               "example": "3f1c2a9e-6b1d-4a59-9a7e-1f0c2d3e4b5a"
@@ -443,10 +549,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "toEmail",
-                  "amount"
-                ],
+                "required": ["toEmail", "amount"],
                 "properties": {
                   "toEmail": {
                     "type": "string",
@@ -454,11 +557,11 @@
                   },
                   "amount": {
                     "type": "integer",
-                    "example": 15000
+                    "example": 50000
                   },
                   "note": {
                     "type": "string",
-                    "example": "Nasi goreng"
+                    "example": "Top up tunai di admin"
                   }
                 }
               }
@@ -467,13 +570,39 @@
         },
         "responses": {
           "200": {
-            "description": "Request ulang, tidak menambah saldo lagi"
+            "description": "Request ulang dengan key sama: tidak menambah saldo lagi (replayed: true)"
           },
           "201": {
-            "description": "Top up berhasil"
+            "description": "Top up berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "transaction": {
+                      "$ref": "#/components/schemas/Transaction"
+                    },
+                    "replayed": {
+                      "type": "boolean",
+                      "example": false
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
-            "description": "Input tidak valid",
+            "description": "Input atau Idempotency-Key tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login",
             "content": {
               "application/json": {
                 "schema": {
@@ -501,24 +630,102 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Key sudah dipakai untuk request dengan isi berbeda",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
     },
     "/admin/transactions": {
       "get": {
-        "tags": [
-          "Admin"
-        ],
-        "summary": "Semua transaksi (TODO Role 2)",
+        "tags": ["Admin"],
+        "summary": "Semua transaksi",
         "security": [
           {
             "bearer": []
           }
         ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Filter jenis transaksi (TOPUP atau TRANSFER)",
+            "schema": {
+              "type": "string",
+              "enum": ["TOPUP", "TRANSFER"]
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Daftar semua transaksi, terbaru dulu"
+            "description": "Daftar semua transaksi, terbaru dulu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/Transaction"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "fromUser": {
+                            "type": "object",
+                            "nullable": true,
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "example": "Budi Mahasiswa"
+                              }
+                            }
+                          },
+                          "toUser": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "example": "Kantin Kampus"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parameter query tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "403": {
             "description": "Bukan admin",

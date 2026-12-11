@@ -47,3 +47,20 @@ describe('Validasi input login', () => {
     expect(res.body.error).toMatch(/email/);
   });
 });
+
+describe('Validasi & proteksi ubah password', () => {
+  test('tanpa token -> 401', async () => {
+    const res = await request(app)
+      .post('/api/auth/change-password')
+      .send({ currentPassword: 'password123', newPassword: 'passwordBaru123' });
+    expect(res.status).toBe(401);
+  });
+
+  test('password baru kurang dari 6 karakter -> 400', async () => {
+    const res = await request(app)
+      .post('/api/auth/change-password')
+      .set('Authorization', `Bearer ${tokenFor('USER')}`)
+      .send({ currentPassword: 'password123', newPassword: '123' });
+    expect(res.status).toBe(400);
+  });
+});
