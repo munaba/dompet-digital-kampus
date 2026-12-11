@@ -161,7 +161,7 @@ Uang disimpan sebagai bilangan bulat rupiah (`INTEGER`) agar tidak ada kesalahan
 
 ## 4. Daftar endpoint API
 
-Base URL: `http://localhost:3000/api`. Semua request dan respons menggunakan format `application/json`. Respons error selalu konsisten berbentuk `{ "error": "pesan" }`. Dokumentasi interaktif lengkap tersedia di `/api/docs` (Swagger UI).
+Base URL: `http://localhost:3000/api`. Semua request dan respons menggunakan format `application/json`. Semua respons error konsisten berbentuk `{ "error": "pesan" }`. Dokumentasi interaktif lengkap ada di `/api/docs` (Swagger UI).
 
 | Method | Endpoint                    | Role                     | Header / Query / Body Utama                                                        | Keterangan                                                                     | Status HTTP                                                     |
 | ------ | --------------------------- | ------------------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------- |
