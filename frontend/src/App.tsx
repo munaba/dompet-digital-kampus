@@ -2,21 +2,18 @@ import type { ComponentType, ReactElement, SVGProps } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth.tsx';
 import type { UserRole } from './auth.tsx';
-import { useTheme } from './theme.ts';
 import Login from './pages/Login.tsx';
 import Wallet from './pages/Wallet.tsx';
 import Pay from './pages/Pay.tsx';
 import AdminUsers from './pages/AdminUsers.tsx';
 import AdminTopup from './pages/AdminTopup.tsx';
 import AdminTransactions from './pages/AdminTransactions.tsx';
+import AccountMenu from './components/AccountMenu.tsx';
 import {
   AddCardIcon,
   GroupIcon,
-  LogoutIcon,
-  MoonIcon,
   PaymentsIcon,
   ReceiptLongIcon,
-  SunIcon,
   WalletIcon,
 } from './components/Icons.tsx';
 
@@ -40,8 +37,7 @@ const PAGES: PageDef[] = [
 ];
 
 export default function App() {
-  const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { user } = useAuth();
   const location = useLocation();
 
   if (!user) {
@@ -56,7 +52,6 @@ export default function App() {
   const allowed = PAGES.filter((p) => p.roles.includes(user.role));
   const defaultPath = user.role === 'ADMIN' ? '/admin/topup' : '/saldo';
   const currentPage = allowed.find((p) => p.path === location.pathname) ?? allowed[0];
-  const initial = (user.name || user.email || '?').charAt(0).toUpperCase();
 
   return (
     <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-surface text-on-surface flex flex-col md:flex-row">
@@ -75,23 +70,6 @@ export default function App() {
             <div className="font-bold text-base tracking-tight text-on-surface truncate">Dompet Kampus</div>
             <div className="text-xs text-on-surface-variant truncate">
               {user.role === 'ADMIN' ? 'Portal Keuangan Admin' : 'Dompet Digital Mahasiswa'}
-            </div>
-          </div>
-        </div>
-
-        {/* User Profile Role Card */}
-        <div className="px-4 pt-4">
-          <div className="rounded-m3-lg bg-primary-container/60 dark:bg-primary-container/50 border border-outline-variant p-3.5 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-semibold text-sm shrink-0">
-              {initial}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold text-on-primary-container truncate">{user.name}</div>
-              <div className="mt-0.5 flex items-center gap-1.5">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-tertiary text-on-tertiary">
-                  {user.role}
-                </span>
-              </div>
             </div>
           </div>
         </div>
@@ -125,27 +103,6 @@ export default function App() {
             );
           })}
         </nav>
-
-        {/* Drawer Footer: Theme Toggle & Logout */}
-        <div className="p-4 border-t border-outline-variant space-y-2">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors border border-outline-variant"
-          >
-            {theme === 'dark' ? <SunIcon className="w-4 h-4 text-tertiary" /> : <MoonIcon className="w-4 h-4 text-primary" />}
-            <span>{theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={logout}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium bg-transparent text-error hover:bg-error-container hover:text-on-error-container transition-colors border border-outline-variant"
-          >
-            <LogoutIcon className="w-4 h-4" />
-            <span>Keluar</span>
-          </button>
-        </div>
       </aside>
 
       {/* Main Column */}
@@ -162,31 +119,12 @@ export default function App() {
                 {currentPage?.label ?? 'Dompet Kampus'}
               </div>
               <div className="text-[11px] text-on-surface-variant truncate">
-                {user.name} / {user.role}
+                {user.role === 'ADMIN' ? 'Admin' : 'Mahasiswa'}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
-              title={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
-              className="w-10 h-10 p-0 rounded-full flex items-center justify-center bg-surface-container-low text-on-surface border border-outline-variant"
-            >
-              {theme === 'dark' ? <SunIcon className="w-5 h-5 text-tertiary" /> : <MoonIcon className="w-5 h-5 text-primary" />}
-            </button>
-            <button
-              type="button"
-              onClick={logout}
-              aria-label="Keluar"
-              title="Keluar"
-              className="w-10 h-10 p-0 rounded-full flex items-center justify-center bg-error-container/70 text-on-error-container border-0"
-            >
-              <LogoutIcon className="w-5 h-5" />
-            </button>
-          </div>
+          <AccountMenu compact />
         </header>
 
         {/* Desktop Compact Top App Bar (>= 768px) */}
@@ -199,9 +137,8 @@ export default function App() {
               {user.role === 'ADMIN' ? 'Admin' : 'Mahasiswa'}
             </span>
           </div>
-          <div className="flex items-center gap-2 text-xs text-on-surface-variant">
-            <span>Dompet Digital Kampus</span>
-          </div>
+
+          <AccountMenu />
         </header>
 
         {/* Routed Page Content */}
