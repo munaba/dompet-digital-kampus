@@ -1,6 +1,6 @@
-# Dokumentasi Frontend Admin (Role 5), Material Design 3 & Docker Compose
+# Dokumentasi Frontend, Material Design 3 & Docker Compose
 
-Dokumen ini menjelaskan desain UI/UX berbasis **Material Design 3 (M3)** untuk versi **Web Desktop** dan **Web Mobile**, migrasi seluruh komponen React ke **TypeScript (`.tsx`)**, implementasi halaman Admin (**Top Up**, **Semua Transaksi**, dan **Daftar Pengguna**), kontrak API dengan Backend, serta panduan menjalankan seluruh stack secara lokal di **Docker Desktop**.
+Dokumen ini menjelaskan desain UI/UX berbasis **Material Design 3 (M3)** untuk versi **Web Desktop** dan **Web Mobile**, migrasi komponen React ke **TypeScript (`.tsx`)**, implementasi halaman pengguna & admin (**Saldo**, **Bayar**, **Top Up**, **Semua Transaksi**, **Daftar Pengguna**, serta menu akun & **Ubah Password**), kontrak API dengan Backend, serta panduan menjalankan seluruh stack secara lokal di **Docker Desktop**.
 
 ---
 
@@ -24,6 +24,8 @@ frontend/
     ├── index.css                 # Token Material Design 3 (@theme + :root.dark) & komponen .m3-*
     ├── App.tsx                   # Adaptive M3 Shell (Desktop Navigation Drawer + Mobile Bottom Bar)
     ├── components/
+    │   ├── AccountMenu.tsx       # Menu akun Top App Bar: toggle tema, profil, modal Ubah Password, Keluar
+    │   ├── BalanceCard.tsx       # Kartu saldo bersama untuk halaman pengguna (Wallet & Pay)
     │   └── Icons.tsx             # Ikon SVG gaya Material Symbols Rounded (100% offline-safe)
     └── pages/
         ├── Login.tsx             # Halaman login bersama (/login)
@@ -77,7 +79,7 @@ Seluruh tampilan dibangun memakai **Tailwind CSS v4** dengan sistem token Materi
 - **Elevation:** `--shadow-elevation-1` s.d. `--shadow-elevation-3` (otomatis lebih dalam di Dark Mode).
 - **Light/Dark Mode (`frontend/src/theme.ts`):**
   - Membaca pilihan dari `localStorage.getItem('theme')`, atau otomatis mengikuti `prefers-color-scheme: dark` sistem operasi.
-  - Tombol toggle tersedia di halaman Login, footer Navigation Drawer (Desktop), dan Top App Bar (Mobile).
+  - Tombol toggle tersedia di halaman Login dan di dalam `AccountMenu` pada **Top App Bar** (baik versi Desktop maupun Mobile).
 
 ### 3.3 Adaptive Layout: Web Desktop vs. Web Mobile
 
@@ -85,20 +87,20 @@ Mengikuti panduan **M3 Window Size Classes**:
 
 | Komponen | Web Desktop (`>= 768px`, `md:` / `lg:`) | Web Mobile (`< 768px`) |
 |---|---|---|
-| **Navigasi Utama** | Permanent **M3 Navigation Drawer** kiri (`w-64`/`lg:w-72`) dengan kartu profil role, stadium pill aktif, toggle tema, dan tombol Keluar. | Sticky **M3 Top App Bar** (`h-16`) + fixed **M3 Bottom Navigation Bar** di bawah layar (pill aktif `w-14 h-8 rounded-full`, mendukung safe-area inset). |
-| **Header Halaman** | Top App Bar kompak menampilkan judul halaman & chip role. | Judul halaman & identitas user ringkas di Top App Bar, tombol ikon tema & logout di kanan. |
+| **Navigasi Utama** | Permanent **M3 Navigation Drawer** kiri (`w-64`/`lg:w-72`) berisi brand header (`Dompet Kampus` + subtitle role) dan daftar tautan navigasi dengan stadium pill aktif. | Sticky **M3 Top App Bar** (`h-16`) + fixed **M3 Bottom Navigation Bar** di bawah layar (pill aktif `w-14 h-8 rounded-full`, mendukung safe-area inset). |
+| **Header Halaman** | Top App Bar kompak menampilkan judul halaman, chip role, dan `AccountMenu` di kanan (toggle tema + dropdown profil, Ubah Password, dan Keluar). | Judul halaman di kiri Top App Bar, serta `AccountMenu compact` di kanan (tombol ikon toggle tema + tombol dropdown akun untuk profil, Ubah Password, dan Keluar). |
 | **Halaman Top Up** | Grid 12 kolom: Form Top Up (`5 kolom`) berdampingan dengan tabel Daftar Pengguna & Saldo (`7 kolom`). | Bertumpuk 1 kolom: Form di atas, daftar pengguna berbentuk **stacked M3 cards** di bawah. Klik `Pilih` otomatis mengisi email dan scroll mulus ke form. |
 | **Halaman Semua Transaksi** | **M3 Data Table** 6 kolom (`Waktu`, `Jenis`, `Dari`, `Ke`, `Jumlah`, `Catatan`) dengan footer total nominal. | **Stacked M3 Transaction Cards** (badge jenis, nominal kanan atas, pengirim/penerima, catatan, timestamp) + kartu total nominal di bagian bawah tanpa horizontal overflow. |
 | **Halaman Daftar Pengguna** | **M3 Data Table** 5 kolom (`ID`, `Nama`, `Email`, `Role`, `Saldo`) dengan pencarian & filter role. | **Stacked M3 User Cards** (avatar inisial, nama, email, badge role, ID, dan saldo) tanpa horizontal overflow. |
 
 ---
 
-## 4. Spesifikasi Halaman Admin (Role 5)
+## 4. Spesifikasi Halaman & Komponen Utama
 
 ### 4.1 Halaman Top Up (`frontend/src/pages/AdminTopup.tsx`)
 - **Route:** `/admin/topup` (khusus role `ADMIN`).
 - **Fitur Utama:**
-  1. **KPI Strip:** menampilkan jumlah pengguna dompet (`role === 'USER'`), total saldo beredar, dan status proteksi `Idempotency-Key`.
+  1. **KPI Strip:** grid 2 kolom menampilkan jumlah **Pengguna Dompet** (`role === 'USER'`) dan **Total Saldo Beredar**.
   2. **Form Top Up:**
      - Input `Email pengguna` (nilai awal kosong `''`, menampilkan info nama & saldo saat email cocok dengan pengguna terdaftar).
      - Input `Jumlah (Rp)` (`min=1`, `max=10000000`, `step=1`) + **M3 Suggestion Chips** nominal cepat (`Rp10.000`, `Rp25.000`, `Rp50.000`, `Rp100.000`).
@@ -126,23 +128,29 @@ Mengikuti panduan **M3 Window Size Classes**:
      - `Dari` menampilkan `t.fromUser?.name ?? '-'` (karena `TOPUP` tidak memiliki pengirim).
      - `Ke` menampilkan `t.toUser?.name ?? '-'`.
      - Menampilkan **total nominal** dari seluruh transaksi yang sesuai filter di footer tabel (Desktop) dan kartu ringkasan bawah (Mobile).
-  4. **Penanganan Error:** Jika endpoint backend belum diimplementasikan (`501`) atau jaringan gagal, pesan error backend tampil jelas disertai tombol `Coba Lagi`.
+  4. **Penanganan Error:** Jika permintaan ke backend atau jaringan gagal, pesan error backend tampil jelas disertai tombol `Coba Lagi`.
 
 ### 4.3 Halaman Daftar Pengguna (`frontend/src/pages/AdminUsers.tsx`)
 - **Route:** `/admin/users` (khusus role `ADMIN`).
 - **Fitur:** KPI ringkasan akun & saldo beredar, pencarian nama/email/ID, filter peran (`Semua`, `USER`, `ADMIN`), tabel responsif Desktop, dan kartu bertumpuk untuk Mobile.
 
+### 4.4 Halaman Pengguna & Menu Akun (`Wallet.tsx`, `Pay.tsx`, `AccountMenu.tsx`)
+- **Saldo & Riwayat (`/saldo`, `Wallet.tsx`)**: Menampilkan `BalanceCard` (saldo terkini) serta daftar riwayat transaksi (`IN`/`OUT`, maks. 50 transaksi terbaru dari backend) dalam tabel Desktop / kartu Mobile.
+- **Bayar (`/bayar`, `Pay.tsx`)**: Menampilkan `BalanceCard` dan form transfer dengan proteksi klik ganda (`Idempotency-Key` + tombol terkunci saat `sending`).
+- **Menu Akun & Ubah Password (`AccountMenu.tsx`)**: Tersedia di Top App Bar pada setiap halaman terautentikasi (Desktop & Mobile), menyediakan toggle Light/Dark Mode, info profil/role, modal **Ubah Password** (`POST /api/auth/change-password`), dan tombol **Keluar**.
+
 ---
 
-## 5. Kontrak API Admin (Integrasi dengan Role 2)
+## 5. Kontrak API Utama (Admin & Akun)
 
-Semua endpoint di bawah prefix `/api` dan memerlukan header `Authorization: Bearer <JWT>` dengan role `ADMIN`.
+Semua endpoint di bawah prefix `/api` dan memerlukan header `Authorization: Bearer <JWT>`. Endpoint `/api/admin/*` khusus role `ADMIN`, sedangkan `/api/auth/change-password` dapat diakses oleh `USER` maupun `ADMIN`.
 
-| Method | Endpoint | Header / Body | Respons Sukses | Status Backend Saat Ini |
+| Method | Endpoint | Header / Query / Body | Respons Sukses | Status Backend |
 |---|---|---|---|---|
+| `POST` | `/api/auth/change-password` | Body: `{ currentPassword, newPassword }` | `200` `{ message }` | Aktif |
 | `GET` | `/api/admin/users` | - | `200` `Array<{ id, name, email, role, balance }>` | Aktif |
-| `POST` | `/api/admin/topup` | Header: `Idempotency-Key: <uuid>`<br/>Body: `{ toEmail, amount, note? }` | `201` (baru) / `200` (replay)<br/>`{ transaction, replayed }` | Menunggu PR Role 2 (`501`) |
-| `GET` | `/api/admin/transactions` | - | `200` `Array<{ id, type, amount, note, createdAt, fromUser: { name } \| null, toUser: { name } }>` | Menunggu PR Role 2 (`501`) |
+| `POST` | `/api/admin/topup` | Header: `Idempotency-Key: <uuid>`<br/>Body: `{ toEmail, amount, note? }` | `201` (baru) / `200` (replay)<br/>`{ transaction, replayed }` | Aktif |
+| `GET` | `/api/admin/transactions` | Query (opsional): `?type=TOPUP\|TRANSFER` | `200` `Array<{ id, type, amount, note, idempotencyKey, fromUserId, toUserId, createdAt, fromUser: { name } \| null, toUser: { name } }>` (maks. 200 terbaru) | Aktif |
 
 ---
 
@@ -162,10 +170,11 @@ Semua endpoint di bawah prefix `/api` dan memerlukan header `Authorization: Bear
    ```powershell
    Copy-Item .env.example .env
    ```
-   Contoh isi `.env` untuk development lokal (**jangan pernah commit `.env` ke Git**):
+   Contoh isi `.env` untuk development lokal (**jangan pernah commit `.env` ke Git**; lihat juga `README.md` untuk panduan lengkap Docker & manual):
    ```env
    POSTGRES_PASSWORD=dompet_local_dev
    JWT_SECRET=dompet-digital-kampus-local-dev-secret-2026
+   POSTGRES_PORT=5432
    CORS_ORIGIN=http://localhost:5173
    VITE_API_URL=http://localhost:3000/api
    ```
@@ -229,7 +238,7 @@ docker compose up -d --build
    - Pastikan Navigation Drawer berganti menjadi **Top App Bar** (atas) + **Bottom Navigation Bar** (bawah) dengan 3 tab admin dan active indicator pill M3.
    - Pastikan halaman **Pengguna**, **Top Up**, dan **Semua Transaksi** tampil sebagai kartu bertumpuk tanpa horizontal scroll/terpotong.
 5. **Uji Light Mode & Dark Mode:**
-   - Klik tombol toggle tema di Login, Navigation Drawer (Desktop), atau Top App Bar (Mobile), lalu refresh (`F5`) untuk memastikan preferensi tersimpan.
+   - Klik tombol toggle tema di halaman Login atau di `AccountMenu` pada Top App Bar (Desktop/Mobile), lalu refresh (`F5`) untuk memastikan preferensi tersimpan.
 6. **Uji Proteksi Role:**
    - Logout, lalu login sebagai `user1@demo.test` / `password123`.
    - Aplikasi otomatis diarahkan ke `/saldo` dan menu admin tidak tampil.
@@ -241,6 +250,5 @@ docker compose up -d --build
 | Masalah | Penyebab | Solusi |
 |---|---|---|
 | `POSTGRES_PASSWORD: Isi POSTGRES_PASSWORD di file .env` | File `.env` di root repo belum dibuat | Jalankan `Copy-Item .env.example .env` lalu isi `POSTGRES_PASSWORD` dan `JWT_SECRET` |
-| `Bind for 0.0.0.0:5432 failed: port is already allocated` | PostgreSQL lokal sedang memakai port 5432 | Matikan service PostgreSQL lokal atau hentikan container lama dengan `docker compose down` |
-| Halaman Top Up / Semua Transaksi menampilkan `Belum dibuat: ...` | Endpoint `POST /api/admin/topup` atau `GET /api/admin/transactions` dari Role 2 belum di-merge | Perilaku normal sebelum PR Role 2 selesai; cek Swagger di http://localhost:3000/api/docs |
+| `Bind for 0.0.0.0:5432 failed: port is already allocated` | PostgreSQL lokal sedang memakai port 5432 | Matikan service PostgreSQL lokal, hentikan container lama (`docker compose down`), atau ubah `POSTGRES_PORT` di `.env` (mis. `5440`) |
 | Perubahan kode frontend tidak terlihat di container | Image Docker frontend belum di-rebuild | Jalankan `docker compose up -d --build frontend` |

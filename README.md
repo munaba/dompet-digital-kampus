@@ -174,10 +174,13 @@ backend/
   tests/                      test
   scripts/double-pay.js       demo kasus khusus
 frontend/
-  src/App.jsx                 daftar halaman + menu per role
+  src/App.tsx                 daftar halaman + menu per role
   src/api.js                  satu-satunya pintu ke backend
-  src/pages/                  halaman
+  src/components/             komponen bersama (AccountMenu, BalanceCard, Icons)
+  src/pages/                  halaman (Login, Wallet, Pay, Admin)
 docs/
   panduan/                    panduan kerja per role
   arsitektur-draft.md         draft dokumen arsitektur + diagram
+  erd.md                      skema database & ERD
+  frontend-dan-docker.md      dokumentasi frontend M3 & Docker Compose
 ```
