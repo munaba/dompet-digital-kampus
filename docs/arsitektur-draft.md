@@ -161,30 +161,31 @@ Uang disimpan sebagai bilangan bulat rupiah (`INTEGER`) agar tidak ada kesalahan
 
 ## 4. Daftar endpoint API
 
-Semua respons JSON. Error selalu `{ "error": "pesan" }`. Dokumentasi interaktif: `/api/docs` (Swagger).
+Base URL: `http://localhost:3000/api`. Semua request dan respons menggunakan format `application/json`. Semua respons error konsisten berbentuk `{ "error": "pesan" }`. Dokumentasi interaktif lengkap ada di `/api/docs` (Swagger UI).
 
-| Method | Endpoint | Role | Keterangan | Status utama |
-|---|---|---|---|---|
-| POST | `/api/auth/login` | publik | Login, mengembalikan JWT | 200, 400, 401 |
-| GET | `/api/auth/me` | login | Data diri + saldo | 200, 401 |
-| GET | `/api/wallet` | USER | Saldo saya | 200, 401, 403 |
-| GET | `/api/wallet/transactions` | USER | Riwayat transaksi saya | 200 |
-| POST | `/api/wallet/transfer` | USER | Bayar / kirim saldo. Header `Idempotency-Key` wajib | 201, 200 (replay), 400, 404, 409, 422 |
-| POST | `/api/admin/topup` | ADMIN | Top up saldo pengguna. Header `Idempotency-Key` wajib | 201, 200 (replay), 400, 404 |
-| GET | `/api/admin/transactions` | ADMIN | Semua transaksi | 200, 403 |
-| GET | `/api/admin/users` | ADMIN | Semua pengguna + saldo | 200, 403 |
+| Method | Endpoint                    | Role                     | Header / Query / Body Utama                                                            | Keterangan                                                                     | Status HTTP                                                     |
+| ------ | --------------------------- | ------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `POST` | `/api/auth/login`           | Publik                   | Body: `{ email, password }`                                                            | Login pengguna dan mengembalikan token JWT                                     | `200`, `400`, `401`                                             |
+| `GET`  | `/api/auth/me`              | Login (`ADMIN` / `USER`) | Header: `Authorization: Bearer <token>`                                                | Mengembalikan profil pengguna yang sedang login                                | `200`, `401`                                                    |
+| `POST` | `/api/auth/change-password` | Login (`ADMIN` / `USER`) | Body: `{ currentPassword, newPassword }`                                               | Mengubah password pengguna yang sedang login (min. 6 karakter)                 | `200`, `400`, `401`                                             |
+| `GET`  | `/api/wallet`               | `USER`                   | Header: `Authorization: Bearer <token>`                                                | Mengembalikan saldo dompet pengguna saat ini                                   | `200`, `401`                                                    |
+| `GET`  | `/api/wallet/transactions`  | `USER`                   | Header: `Authorization: Bearer <token>`                                                | Mengembalikan riwayat transaksi masuk (`IN`) dan keluar (`OUT`) milik pengguna | `200`, `401`                                                    |
+| `POST` | `/api/wallet/transfer`      | `USER`                   | Header: `Idempotency-Key` (wajib)<br/>Body: `{ toEmail, amount, note? }`               | Transfer / bayar ke pengguna lain (mis. kantin) dengan proteksi klik ganda     | `201`, `200` (replay), `400`, `401`, `403`, `404`, `409`, `422` |
+| `POST` | `/api/admin/topup`          | `ADMIN`                  | Header: `Idempotency-Key` (wajib)<br/>Body: `{ toEmail, amount, note? }`               | Mengisi saldo pengguna dengan proteksi idempotency                             | `201`, `200` (replay), `400`, `401`, `403`, `404`, `409`        |
+| `GET`  | `/api/admin/transactions`   | `ADMIN`                  | Header: `Authorization: Bearer <token>`<br/> Query (opsional): `?type=TOPUP\|TRANSFER` | Mengembalikan seluruh transaksi sistem (urutan terbaru dulu)                   | `200`, `400`, `401`, `403`                                      |
+| `GET`  | `/api/admin/users`          | `ADMIN`                  | Header: `Authorization: Bearer <token>`                                                | Mengembalikan daftar seluruh pengguna terdaftar                                | `200`, `401`, `403`                                             |
 
 ## 5. Alasan memilih tech stack
 
-| Pilihan | Alasan (dikaitkan dengan kasus khusus) |
-|---|---|
-| **PostgreSQL** | Urusan uang butuh jaminan ACID: transaction + rollback, row-level lock saat UPDATE, constraint `UNIQUE` untuk idempotency key dan `CHECK` untuk saldo tidak minus. Semuanya fitur standar di Postgres, sehingga aturan penting dijaga oleh database, tidak hanya oleh kode. NoSQL bisa, tapi transaksi multi-dokumen dan constraint lebih rumit. |
-| **Node.js + Express** | Ringan, mudah dipelajari anggota yang masih baru, satu bahasa (JavaScript) dengan frontend. |
-| **Prisma ORM** | Migration dan seed bawaan, query aman dari SQL injection, mendukung interactive transaction (`$transaction`). |
-| **React (Vite)** | Komponen dan state memudahkan menu sesuai role dan penanganan error; Vite cepat untuk development. |
-| **JWT** | Stateless: backend tidak perlu menyimpan sesi; role ada di dalam token dan dicek di middleware. |
-| **zod** | Validasi input deklaratif dengan pesan error yang jelas (400). |
-| **Jest + Supertest** | Test HTTP sungguhan ke API, termasuk request bersamaan (`Promise.all`) untuk membuktikan kasus khusus. |
+| Pilihan               | Alasan (dikaitkan dengan kasus khusus)                                                                                                                                                                                                                                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **PostgreSQL**        | Urusan uang butuh jaminan ACID: transaction + rollback, row-level lock saat UPDATE, constraint `UNIQUE` untuk idempotency key dan `CHECK` untuk saldo tidak minus. Semuanya fitur standar di Postgres, sehingga aturan penting dijaga oleh database, tidak hanya oleh kode. NoSQL bisa, tapi transaksi multi-dokumen dan constraint lebih rumit. |
+| **Node.js + Express** | Ringan, mudah dipelajari anggota yang masih baru, satu bahasa (JavaScript) dengan frontend.                                                                                                                                                                                                                                                      |
+| **Prisma ORM**        | Migration dan seed bawaan, query aman dari SQL injection, mendukung interactive transaction (`$transaction`).                                                                                                                                                                                                                                    |
+| **React (Vite)**      | Komponen dan state memudahkan menu sesuai role dan penanganan error; Vite cepat untuk development.                                                                                                                                                                                                                                               |
+| **JWT**               | Stateless: backend tidak perlu menyimpan sesi; role ada di dalam token dan dicek di middleware.                                                                                                                                                                                                                                                  |
+| **zod**               | Validasi input deklaratif dengan pesan error yang jelas (400).                                                                                                                                                                                                                                                                                   |
+| **Jest + Supertest**  | Test HTTP sungguhan ke API, termasuk request bersamaan (`Promise.all`) untuk membuktikan kasus khusus.                                                                                                                                                                                                                                           |
 
 ## 6. Cara menyelesaikan kasus khusus
 
@@ -201,17 +202,19 @@ Bukti: `backend/tests/wallet.db.test.js` (6 test) dan `npm run demo:double-pay`.
 ## 7. Keterbatasan dan rencana jika pengguna 100x
 
 Keterbatasan saat ini:
+
 - Idempotency key disimpan selamanya di tabel transaksi; tidak ada masa kedaluwarsa.
 - Jika request pertama gagal, request ulang dengan key yang sama diproses dari awal (ini disengaja: pengguna bisa mencoba lagi).
 - Satu instance backend dan satu database: tidak ada redundansi; jika server mati, layanan berhenti.
-- Saldo akun populer (kantin) di-update di satu baris; pada beban sangat tinggi, baris ini menjadi titik antre (*hot row*).
+- Saldo akun populer (kantin) di-update di satu baris; pada beban sangat tinggi, baris ini menjadi titik antre (_hot row_).
 - Token JWT tidak bisa dicabut sebelum kedaluwarsa (8 jam).
 - Belum ada rate limiting dan audit log terpisah.
 
 Jika pengguna bertambah 100x:
+
 - Jalankan **beberapa instance backend** di belakang load balancer (backend sudah stateless karena JWT).
 - **Connection pooling** (PgBouncer) dan **read replica** untuk query riwayat/admin, sementara transfer tetap ke primary.
-- Untuk akun penerima yang sangat ramai (kantin), catat kredit sebagai *ledger entry* append-only lalu agregasi saldo secara berkala, supaya tidak antre di satu baris.
+- Untuk akun penerima yang sangat ramai (kantin), catat kredit sebagai _ledger entry_ append-only lalu agregasi saldo secara berkala, supaya tidak antre di satu baris.
 - Pindahkan pengecekan idempotency cepat ke **Redis** (dengan TTL, mis. 24 jam) sebelum menyentuh database; UNIQUE di database tetap dipertahankan sebagai jaminan akhir.
 - **Rate limiting** per pengguna dan per IP; **pagination** di endpoint riwayat.
 - **Monitoring dan alert** (latensi, error rate, saldo negatif = 0 sebagai invariant), serta backup database terjadwal.
