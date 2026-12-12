@@ -154,6 +154,7 @@ npm run demo:double-pay      # demo: 2 request bayar identik bersamaan ke backen
 | `tests/roles.test.js`     | Proteksi role (401/403), validasi input. Tidak butuh database                                    |
 | `tests/auth.db.test.js`   | Login akun seed, admin vs pengguna                                                               |
 | `tests/wallet.db.test.js` | **Kasus khusus**: bayar dobel bersamaan, retry, saldo tidak minus, rollback saat gagal di tengah |
+| `tests/topup.db.test.js`  | Top up admin: saldo bertambah, retry tidak dobel, validasi, filter transaksi                     |
 
 ## Dokumentasi API
 

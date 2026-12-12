@@ -93,8 +93,8 @@ sequenceDiagram
   participant DB as PostgreSQL
   FE->>API: Request 1: POST /transfer (key K)
   FE->>API: Request 2: POST /transfer (key K) [ulangan]
-  API->>DB: R1: BEGIN; INSERT Transaction(key K)
-  API->>DB: R2: BEGIN; INSERT Transaction(key K)
+  API->>DB: R1: BEGIN, INSERT Transaction(key K)
+  API->>DB: R2: BEGIN, INSERT Transaction(key K)
   Note over DB: R2 MENUNGGU karena key K<br/>sedang dipakai R1 (UNIQUE index)
   API->>DB: R1: potong saldo, tambah saldo penerima, COMMIT
   DB-->>API: R2: ditolak, duplicate key (P2002) -> ROLLBACK
@@ -134,7 +134,7 @@ flowchart TD
 
 ```mermaid
 erDiagram
-  User ||--o{ Transaction : "mengirim (fromUserId)"
+  User |o--o{ Transaction : "mengirim (fromUserId)"
   User ||--o{ Transaction : "menerima (toUserId)"
   User {
     int id PK

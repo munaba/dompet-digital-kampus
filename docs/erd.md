@@ -7,7 +7,7 @@ Sudah dicocokkan dengan database PostgreSQL 16 yang berjalan (tabel dan constrai
 
 ```mermaid
 erDiagram
-  User ||--o{ Transaction : "mengirim (fromUserId, boleh kosong)"
+  User |o--o{ Transaction : "mengirim (fromUserId, boleh kosong)"
   User ||--o{ Transaction : "menerima (toUserId, wajib)"
 
   User {
