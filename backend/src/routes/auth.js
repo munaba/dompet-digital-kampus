@@ -14,6 +14,11 @@ const loginSchema = z.object({
   password: z.string().min(1, 'wajib diisi'),
 });
 
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'wajib diisi'),
+  newPassword: z.string().min(6, 'minimal 6 karakter'),
+});
+
 const publicUser = ({ id, name, email, role, balance }) => ({ id, name, email, role, balance });
 
 router.post('/login', async (req, res) => {
@@ -30,6 +35,21 @@ router.get('/me', requireAuth, async (req, res) => {
   const user = await prisma.user.findUnique({ where: { id: req.user.id } });
   if (!user) throw new HttpError(404, 'Pengguna tidak ditemukan');
   res.json(publicUser(user));
+});
+
+router.post('/change-password', requireAuth, async (req, res) => {
+  const { currentPassword, newPassword } = changePasswordSchema.parse(req.body);
+  const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+  if (!user) throw new HttpError(404, 'Pengguna tidak ditemukan');
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    throw new HttpError(400, 'Password saat ini salah');
+  }
+  if (currentPassword === newPassword) {
+    throw new HttpError(400, 'Password baru harus berbeda dari password saat ini');
+  }
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  await prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
+  res.json({ message: 'Password berhasil diubah' });
 });
 
 module.exports = router;

@@ -1,23 +1,23 @@
 # Image backend: Node.js 20 + Express + Prisma
-FROM node:20-bookworm-slim
+FROM node:20-alpine
 
-# Prisma butuh OpenSSL, yang tidak ada di image "slim"
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends openssl \
-  && rm -rf /var/lib/apt/lists/*
+# Prisma butuh OpenSSL
+RUN apk add --no-cache openssl
 
 WORKDIR /app
 
 # Salin daftar dependency dulu supaya `npm ci` di-cache selama package*.json tidak berubah.
 # Folder prisma ikut disalin karena `postinstall` menjalankan `prisma generate`.
-COPY package.json package-lock.json ./
+COPY package*.json ./
 COPY prisma ./prisma
 RUN npm ci
 
-# Salin sisa kode
-COPY . .
+# Salin kode yang dibutuhkan saat berjalan
+COPY src ./src
+COPY docs ./docs
+COPY scripts ./scripts
 
 EXPOSE 3000
 
 # Saat container mulai: terapkan migration, isi data demo (aman diulang, pakai upsert), lalu jalankan API
-CMD ["sh", "-c", "npx prisma migrate deploy && npm run db:seed && npm start"]
+CMD ["sh", "-c", "npx prisma migrate deploy && npm run db:seed && node src/server.js"]

@@ -1,14 +1,14 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import { AuthProvider } from './auth.jsx';
-import App from './App.jsx';
+import { AuthProvider } from './auth.tsx';
+import App from './App.tsx';
 import { initTheme } from './theme.ts';
 import './index.css';
 
 initTheme();
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>

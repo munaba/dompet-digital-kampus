@@ -1,10 +1,10 @@
 # Image frontend: build React (Vite), lalu sajikan hasil build dengan `vite preview`
-FROM node:20-bookworm-slim
+FROM node:20-alpine
 
 WORKDIR /app
 
 # Install dependency dulu supaya ter-cache selama package*.json tidak berubah
-COPY package.json package-lock.json ./
+COPY package*.json ./
 RUN npm ci
 
 COPY . .

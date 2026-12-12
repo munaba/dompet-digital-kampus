@@ -1,8 +1,9 @@
-# Menjalankan seluruh aplikasi: docker compose up --build
+# Menjalankan seluruh stack (PostgreSQL + Backend API + Frontend React): docker compose up --build
 # Nilai rahasia (password, JWT) dibaca dari file .env di folder ini (salin dari .env.example).
 services:
   db:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di file .env}
@@ -20,36 +21,45 @@ services:
       retries: 10
 
   backend:
-    build: ./backend
-    environment:
-      # Host "db" = nama service di atas (bukan localhost, karena backend berjalan di container lain)
-      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@db:5432/app_db
-      JWT_SECRET: ${JWT_SECRET:?Isi JWT_SECRET di file .env}
-      PORT: 3000
-      CORS_ORIGIN: http://localhost:5173
-    ports:
-      - "3000:3000"
+    build:
+      context: ./backend
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy # tunggu healthcheck db lolos dulu
+    environment:
+      # Host "db" = nama service di atas (bukan localhost, karena backend berjalan di container lain)
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di file .env}@db:5432/app_db
+      JWT_SECRET: ${JWT_SECRET:?Isi JWT_SECRET di file .env}
+      PORT: 3000
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+    ports:
+      - "3000:3000"
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
       interval: 5s
       timeout: 5s
-      retries: 20
+      retries: 12
       start_period: 10s
 
   frontend:
     build:
       context: ./frontend
       args:
-        # Dipanggil oleh browser di laptop, jadi pakai localhost
-        VITE_API_URL: http://localhost:3000/api
-    ports:
-      - "5173:5173"
+        # Ditanam ke file JS saat build. Dipanggil oleh browser di laptop, jadi pakai localhost
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000/api}
+    restart: unless-stopped
     depends_on:
       backend:
         condition: service_healthy
+    ports:
+      - "5173:5173"
 
 volumes:
   pgdata:
