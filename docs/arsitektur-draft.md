@@ -11,13 +11,14 @@ flowchart LR
   end
   subgraph Server
     API[Backend REST API<br/>Node.js + Express :3000]
-    MW[Middleware<br/>JWT auth + cek role<br/>validasi zod]
+    MW[Middleware<br/>JWT auth + cek role]
+    RT[Route handler<br/>validasi zod]
     SVC[Service dompet<br/>transfer / top up]
   end
   DB[(PostgreSQL<br/>User, Transaction)]
 
-  B -- "HTTPS JSON<br/>Authorization: Bearer JWT<br/>Idempotency-Key" --> API
-  API --> MW --> SVC
+  B -- "HTTP JSON<br/>Authorization: Bearer JWT<br/>Idempotency-Key" --> API
+  API --> MW --> RT --> SVC
   SVC -- "SQL transaction<br/>via Prisma" --> DB
 ```
 
@@ -61,7 +62,7 @@ sequenceDiagram
   API->>DB: INSERT Transaction(TOPUP, key)
   API->>DB: UPDATE User SET balance = balance + X
   API->>DB: COMMIT
-  API-->>FE: 201 { transaction }
+  API-->>FE: 201 { transaction, replayed: false }
 ```
 
 ### 2c. Pembayaran normal
@@ -81,7 +82,7 @@ sequenceDiagram
   API->>DB: UPDATE penerima SET balance = balance + X
   API->>DB: COMMIT
   API-->>FE: 201 { transaction, replayed: false }
-  FE->>U: "Berhasil membayar Rp15.000"
+  FE->>U: "Berhasil membayar Rp15.000 ke kantin@demo.test"
 ```
 
 ### 2d. KASUS KHUSUS: tombol Bayar terkirim dua kali
@@ -122,10 +123,12 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-  A[POST /transfer] --> B{Key K sudah ada?}
-  B -- ya, isi sama --> R[200 replayed: hasil lama]
-  B -- ya, isi beda --> C[409 Key dipakai request lain]
-  B -- tidak --> D{UPDATE ... WHERE balance >= X<br/>mengubah 1 baris?}
+  A[POST /transfer] --> V{Penerima valid &<br/>bukan diri sendiri?}
+  V -- tidak --> VE[404 / 400 Error]
+  V -- ya --> B{INSERT key K unik<br/>berhasil?}
+  B -- P2002, fromUserId &<br/>amount sama --> R[200 replayed: hasil lama]
+  B -- P2002, parameter beda --> C[409 Key dipakai request lain]
+  B -- berhasil --> D{UPDATE ... WHERE balance >= X<br/>mengubah 1 baris?}
   D -- tidak --> E[ROLLBACK, 422 Saldo tidak cukup]
   D -- ya --> F[Tambah saldo penerima, COMMIT, 201]
 ```
@@ -163,26 +166,27 @@ Uang disimpan sebagai bilangan bulat rupiah (`INTEGER`) agar tidak ada kesalahan
 
 Base URL: `http://localhost:3000/api`. Semua request dan respons menggunakan format `application/json`. Semua respons error konsisten berbentuk `{ "error": "pesan" }`. Dokumentasi interaktif lengkap ada di `/api/docs` (Swagger UI).
 
-| Method | Endpoint                    | Role                     | Header / Query / Body Utama                                                            | Keterangan                                                                     | Status HTTP                                                     |
-| ------ | --------------------------- | ------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| `POST` | `/api/auth/login`           | Publik                   | Body: `{ email, password }`                                                            | Login pengguna dan mengembalikan token JWT                                     | `200`, `400`, `401`                                             |
-| `GET`  | `/api/auth/me`              | Login (`ADMIN` / `USER`) | Header: `Authorization: Bearer <token>`                                                | Mengembalikan profil pengguna yang sedang login                                | `200`, `401`                                                    |
-| `POST` | `/api/auth/change-password` | Login (`ADMIN` / `USER`) | Body: `{ currentPassword, newPassword }`                                               | Mengubah password pengguna yang sedang login (min. 6 karakter)                 | `200`, `400`, `401`                                             |
-| `GET`  | `/api/wallet`               | `USER`                   | Header: `Authorization: Bearer <token>`                                                | Mengembalikan saldo dompet pengguna saat ini                                   | `200`, `401`                                                    |
-| `GET`  | `/api/wallet/transactions`  | `USER`                   | Header: `Authorization: Bearer <token>`                                                | Mengembalikan riwayat transaksi masuk (`IN`) dan keluar (`OUT`) milik pengguna | `200`, `401`                                                    |
-| `POST` | `/api/wallet/transfer`      | `USER`                   | Header: `Idempotency-Key` (wajib)<br/>Body: `{ toEmail, amount, note? }`               | Transfer / bayar ke pengguna lain (mis. kantin) dengan proteksi klik ganda     | `201`, `200` (replay), `400`, `401`, `403`, `404`, `409`, `422` |
-| `POST` | `/api/admin/topup`          | `ADMIN`                  | Header: `Idempotency-Key` (wajib)<br/>Body: `{ toEmail, amount, note? }`               | Mengisi saldo pengguna dengan proteksi idempotency                             | `201`, `200` (replay), `400`, `401`, `403`, `404`, `409`        |
-| `GET`  | `/api/admin/transactions`   | `ADMIN`                  | Header: `Authorization: Bearer <token>`<br/> Query (opsional): `?type=TOPUP\|TRANSFER` | Mengembalikan seluruh transaksi sistem (urutan terbaru dulu)                   | `200`, `400`, `401`, `403`                                      |
-| `GET`  | `/api/admin/users`          | `ADMIN`                  | Header: `Authorization: Bearer <token>`                                                | Mengembalikan daftar seluruh pengguna terdaftar                                | `200`, `401`, `403`                                             |
+| Method | Endpoint                    | Role                     | Header / Query / Body Utama                                                                                     | Keterangan                                                                                      | Status HTTP                                                     |
+| ------ | --------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `GET`  | `/api/health`               | Publik                   | -                                                                                                               | Cek status kesehatan server backend (`{ status: "ok" }`)                                        | `200`                                                           |
+| `POST` | `/api/auth/login`           | Publik                   | Body: `{ email, password }`                                                                                     | Login pengguna dan mengembalikan token JWT                                                      | `200`, `400`, `401`                                             |
+| `GET`  | `/api/auth/me`              | Login (`ADMIN` / `USER`) | Header: `Authorization: Bearer <token>`                                                                         | Mengembalikan profil pengguna yang sedang login                                                 | `200`, `401`, `404`                                             |
+| `POST` | `/api/auth/change-password` | Login (`ADMIN` / `USER`) | Header: `Authorization: Bearer <token>`<br/>Body: `{ currentPassword, newPassword }`                            | Mengubah password pengguna yang sedang login (min. 6 karakter)                                  | `200`, `400`, `401`, `404`                                      |
+| `GET`  | `/api/wallet`               | `USER`                   | Header: `Authorization: Bearer <token>`                                                                         | Mengembalikan saldo dompet pengguna saat ini                                                    | `200`, `401`, `403`, `404`                                      |
+| `GET`  | `/api/wallet/transactions`  | `USER`                   | Header: `Authorization: Bearer <token>`                                                                         | Mengembalikan riwayat transaksi masuk (`IN`) dan keluar (`OUT`) milik pengguna (maks. 50 terbaru) | `200`, `401`, `403`                                             |
+| `POST` | `/api/wallet/transfer`      | `USER`                   | Header: `Authorization: Bearer <token>`, `Idempotency-Key` (wajib)<br/>Body: `{ toEmail, amount, note? }`       | Transfer / bayar ke pengguna lain (mis. kantin) dengan proteksi klik ganda                      | `201`, `200` (replay), `400`, `401`, `403`, `404`, `409`, `422` |
+| `POST` | `/api/admin/topup`          | `ADMIN`                  | Header: `Authorization: Bearer <token>`, `Idempotency-Key` (wajib)<br/>Body: `{ toEmail, amount, note? }`       | Mengisi saldo pengguna dengan proteksi idempotency                                              | `201`, `200` (replay), `400`, `401`, `403`, `404`, `409`        |
+| `GET`  | `/api/admin/transactions`   | `ADMIN`                  | Header: `Authorization: Bearer <token>`<br/>Query (opsional): `?type=TOPUP\|TRANSFER`                           | Mengembalikan transaksi sistem terbaru (maks. 200 transaksi)                                    | `200`, `400`, `401`, `403`                                      |
+| `GET`  | `/api/admin/users`          | `ADMIN`                  | Header: `Authorization: Bearer <token>`                                                                         | Mengembalikan daftar seluruh pengguna terdaftar                                                 | `200`, `401`, `403`                                             |
 
 ## 5. Alasan memilih tech stack
 
 | Pilihan               | Alasan (dikaitkan dengan kasus khusus)                                                                                                                                                                                                                                                                                                           |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **PostgreSQL**        | Urusan uang butuh jaminan ACID: transaction + rollback, row-level lock saat UPDATE, constraint `UNIQUE` untuk idempotency key dan `CHECK` untuk saldo tidak minus. Semuanya fitur standar di Postgres, sehingga aturan penting dijaga oleh database, tidak hanya oleh kode. NoSQL bisa, tapi transaksi multi-dokumen dan constraint lebih rumit. |
-| **Node.js + Express** | Ringan, mudah dipelajari anggota yang masih baru, satu bahasa (JavaScript) dengan frontend.                                                                                                                                                                                                                                                      |
+| **Node.js + Express** | Ringan, mudah dipelajari anggota yang masih baru, satu ekosistem JavaScript/TypeScript dengan frontend.                                                                                                                                                                                                                                          |
 | **Prisma ORM**        | Migration dan seed bawaan, query aman dari SQL injection, mendukung interactive transaction (`$transaction`).                                                                                                                                                                                                                                    |
-| **React (Vite)**      | Komponen dan state memudahkan menu sesuai role dan penanganan error; Vite cepat untuk development.                                                                                                                                                                                                                                               |
+| **React + TypeScript (Vite)** | Komponen, state, dan tipe statis memudahkan menu sesuai role dan penanganan error; Vite cepat untuk development.                                                                                                                                                                                                                         |
 | **JWT**               | Stateless: backend tidak perlu menyimpan sesi; role ada di dalam token dan dicek di middleware.                                                                                                                                                                                                                                                  |
 | **zod**               | Validasi input deklaratif dengan pesan error yang jelas (400).                                                                                                                                                                                                                                                                                   |
 | **Jest + Supertest**  | Test HTTP sungguhan ke API, termasuk request bersamaan (`Promise.all`) untuk membuktikan kasus khusus.                                                                                                                                                                                                                                           |
@@ -199,7 +203,7 @@ Rincian teknis:
 
 1. **Idempotency-Key** dari klien: satu UUID per niat bayar; request ulang membawa key yang sama.
 2. **UNIQUE constraint** pada `Transaction.idempotencyKey`: database sendiri yang menjamin satu key hanya bisa tercatat sekali, termasuk saat dua request datang di milidetik yang sama (request kedua menunggu lalu ditolak).
-3. **Replay**: request duplikat mendapat hasil transaksi pertama (`200`, `replayed: true`) tanpa memotong saldo lagi. Key yang dipakai ulang untuk isi berbeda ditolak `409`.
+3. **Replay**: request duplikat mendapat hasil transaksi pertama (`200`, `replayed: true`) tanpa memotong saldo lagi. Key yang dipakai ulang untuk parameter berbeda (`fromUserId`/`amount` pada transfer, atau `type`/`toUserId`/`amount` pada top up) ditolak `409`.
 4. **Satu database transaction** untuk catat transaksi + potong + tambah saldo: semua berhasil atau semua batal. Jika gagal di tengah, rollback otomatis, saldo pengirim utuh.
 5. **UPDATE bersyarat** `WHERE balance >= amount` + row lock: dua pembayaran berbeda yang bersamaan tidak bisa membuat saldo minus.
 6. **CHECK (balance >= 0)**: pengaman terakhir di level database.
