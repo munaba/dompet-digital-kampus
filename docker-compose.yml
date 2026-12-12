@@ -1,5 +1,5 @@
-# Menjalankan seluruh stack (PostgreSQL + Backend API + Frontend React) di Docker Desktop.
-# Salin .env.example menjadi .env sebelum menjalankan: docker compose up -d --build
+# Menjalankan seluruh stack (PostgreSQL + Backend API + Frontend React): docker compose up --build
+# Nilai rahasia (password, JWT) dibaca dari file .env di folder ini (salin dari .env.example).
 services:
   db:
     image: postgres:16
@@ -9,10 +9,12 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di file .env}
       POSTGRES_DB: app_db
     ports:
-      - "5432:5432"
+      # Untuk akses dari laptop (mis. backend tanpa Docker / prisma studio). Ganti POSTGRES_PORT jika 5432 sudah terpakai.
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
+      # Sehat = PostgreSQL sudah siap menerima koneksi
       test: ["CMD-SHELL", "pg_isready -U app -d app_db"]
       interval: 5s
       timeout: 5s
@@ -24,8 +26,9 @@ services:
     restart: unless-stopped
     depends_on:
       db:
-        condition: service_healthy
+        condition: service_healthy # tunggu healthcheck db lolos dulu
     environment:
+      # Host "db" = nama service di atas (bukan localhost, karena backend berjalan di container lain)
       DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di file .env}@db:5432/app_db
       JWT_SECRET: ${JWT_SECRET:?Isi JWT_SECRET di file .env}
       PORT: 3000
@@ -48,12 +51,13 @@ services:
   frontend:
     build:
       context: ./frontend
+      args:
+        # Ditanam ke file JS saat build. Dipanggil oleh browser di laptop, jadi pakai localhost
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000/api}
     restart: unless-stopped
     depends_on:
       backend:
         condition: service_healthy
-    environment:
-      VITE_API_URL: ${VITE_API_URL:-http://localhost:3000/api}
     ports:
       - "5173:5173"
 
