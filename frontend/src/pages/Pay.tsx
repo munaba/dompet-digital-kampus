@@ -1,8 +1,7 @@
 // Halaman Bayar / Kirim saldo. Pemilik: Role 4 (Frontend Pengguna).
 // Panduan: docs/panduan/04-frontend-pengguna.md bagian "Halaman Bayar"
-//
-// Logika anti klik dua kali di sisi frontend (keyRef dan sending) JANGAN diubah:
-// itu bagian dari solusi kasus khusus.
+
+// keyRef + sending mencegah saldo terpotong dua kali kalau tombol Bayar tertekan ulang (lihat docs/arsitektur-draft.md bagian 6).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { api } from '../api.js';
@@ -123,7 +122,7 @@ export default function Pay() {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
         {/* Saldo: tampil di atas form pada layar kecil */}
         <div className="lg:col-span-2 lg:order-2">
-          <BalanceCard balance={balance} failed={balanceFailed} label="Saldo kamu sekarang" />
+          <BalanceCard balance={balance} failed={balanceFailed} label="Saldo kamu sekarang" compact />
         </div>
 
         <section
