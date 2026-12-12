@@ -1,6 +1,6 @@
 // Kartu saldo bergradasi biru ke teal. Dipakai di halaman Saldo & Riwayat dan halaman Bayar.
 // Pemilik: Role 4 (Frontend Pengguna).
-// Warna dasar mengikuti tema biru tim; teal hanya dipakai di kartu ini sebagai aksen halaman pengguna.
+
 import type { ReactNode } from 'react';
 import { rupiah } from '../format.js';
 
@@ -8,10 +8,11 @@ type BalanceCardProps = {
   balance: number | null;
   failed?: boolean;
   label?: string;
+  compact?: boolean; // font saldo lebih kecil, untuk kartu di kolom sempit (halaman Bayar)
   children?: ReactNode;
 };
 
-export default function BalanceCard({ balance, failed = false, label = 'Saldo aktif', children }: BalanceCardProps) {
+export default function BalanceCard({ balance, failed = false, label = 'Saldo aktif', compact = false, children }: BalanceCardProps) {
   const display = failed ? 'Tidak tersedia' : balance === null ? '...' : rupiah(balance);
 
   return (
@@ -28,7 +29,10 @@ export default function BalanceCard({ balance, failed = false, label = 'Saldo ak
         className={[
           'mt-3 mb-0 font-bold tabular-nums tracking-tight break-words',
           failed ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-5xl',
-        ].join(' ')}
+          compact && !failed && 'lg:text-2xl xl:text-4xl',
+        ]
+          .filter(Boolean)
+          .join(' ')}
       >
         {display}
       </p>

@@ -136,7 +136,7 @@ export default function Wallet() {
       )}
 
       <BalanceCard balance={balance} failed={Boolean(balanceError)}>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
           <div className="rounded-m3-md bg-white/15 px-4 py-3">
             <div className="text-xs text-white/80">Uang masuk</div>
             <div className="mt-0.5 text-base sm:text-lg font-semibold tabular-nums break-words">
