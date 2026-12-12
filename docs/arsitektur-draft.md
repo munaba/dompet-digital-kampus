@@ -189,6 +189,14 @@ Base URL: `http://localhost:3000/api`. Semua request dan respons menggunakan for
 
 ## 6. Cara menyelesaikan kasus khusus
 
+**Klik bayar dua kali.** Setiap niat bayar memiliki satu Idempotency-Key. Saat request pertama masuk, key tersebut dicatat bersama transaksinya. Jika tombol tertekan dua kali, request kedua membawa key yang sama, sehingga ditolak oleh aturan UNIQUE di database dan saldo tidak dipotong lagi. Pengguna tetap melihat pembayaran berhasil, karena server mengembalikan hasil transaksi yang pertama.
+
+**Gagal di tengah proses.** Proses bayar terdiri dari tiga tahap: mencatat transaksi, memotong saldo pengirim, dan menambah saldo penerima. Ketiganya dijalankan dalam satu database transaction, sehingga perubahan baru disimpan permanen jika semua tahap berhasil. Jika terjadi error atau server mati di tengah proses, database melakukan rollback dan saldo pengirim kembali seperti semula.
+
+**Saldo tidak boleh minus.** Dua pembayaran yang berbeda tetap diproses bergantian oleh database, karena keduanya mengubah baris saldo yang sama. Saldo hanya dipotong jika masih mencukupi, dan pengecekan serta pemotongan dilakukan dalam satu perintah UPDATE. Jika pembayaran pertama menghabiskan saldo, pembayaran kedua ditolak dengan pesan "Saldo tidak cukup". Sebagai pengaman terakhir, database memiliki aturan CHECK yang melarang saldo bernilai negatif.
+
+Rincian teknis:
+
 1. **Idempotency-Key** dari klien: satu UUID per niat bayar; request ulang membawa key yang sama.
 2. **UNIQUE constraint** pada `Transaction.idempotencyKey`: database sendiri yang menjamin satu key hanya bisa tercatat sekali, termasuk saat dua request datang di milidetik yang sama (request kedua menunggu lalu ditolak).
 3. **Replay**: request duplikat mendapat hasil transaksi pertama (`200`, `replayed: true`) tanpa memotong saldo lagi. Key yang dipakai ulang untuk isi berbeda ditolak `409`.
@@ -201,7 +209,9 @@ Bukti: `backend/tests/wallet.db.test.js` (6 test) dan `npm run demo:double-pay`.
 
 ## 7. Keterbatasan dan rencana jika pengguna 100x
 
-Keterbatasan saat ini:
+Keterbatasan terbesar sistem saat ini adalah backend dan database masing-masing hanya berjalan satu. Jika salah satunya mati, seluruh layanan berhenti dan pengguna tidak bisa membayar. Selain itu, pembayaran ke akun yang ramai seperti kantin harus antre karena mengubah baris saldo yang sama, dan sistem belum membatasi jumlah request dari setiap pengguna.
+
+Rincian keterbatasan saat ini:
 
 - Idempotency key disimpan selamanya di tabel transaksi; tidak ada masa kedaluwarsa.
 - Jika request pertama gagal, request ulang dengan key yang sama diproses dari awal (ini disengaja: pengguna bisa mencoba lagi).
@@ -210,7 +220,11 @@ Keterbatasan saat ini:
 - Token JWT tidak bisa dicabut sebelum kedaluwarsa (8 jam).
 - Belum ada rate limiting dan audit log terpisah.
 
-Jika pengguna bertambah 100x:
+Jika pengguna bertambah 100x, langkah pertama adalah menjalankan beberapa backend di belakang load balancer. Beban terbagi merata, dan layanan tetap berjalan walaupun salah satu backend mati. Ini bisa dilakukan tanpa banyak mengubah kode, karena backend tidak menyimpan sesi login (memakai JWT).
+
+Berikutnya, read replica ditambahkan untuk melayani pembacaan data seperti riwayat transaksi, sehingga beban database utama berkurang. Pembayaran dan top up tetap diproses di database utama agar saldo selalu akurat. Terakhir, rate limiting membatasi jumlah request dari setiap pengguna supaya sistem tidak kewalahan saat ada yang mengirim request berlebihan.
+
+Rincian rencana:
 
 - Jalankan **beberapa instance backend** di belakang load balancer (backend sudah stateless karena JWT).
 - **Connection pooling** (PgBouncer) dan **read replica** untuk query riwayat/admin, sementara transfer tetap ke primary.
