@@ -28,7 +28,6 @@ export default function AccountMenu({ compact = false }: AccountMenuProps) {
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
-  // Change password modal state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -108,7 +107,6 @@ export default function AccountMenu({ compact = false }: AccountMenuProps) {
   return (
     <>
       <div className="flex items-center gap-2 shrink-0" ref={menuRef}>
-        {/* Icon-only Theme Toggle (Sun / Moon) */}
         <button
           type="button"
           onClick={toggleTheme}
@@ -123,7 +121,6 @@ export default function AccountMenu({ compact = false }: AccountMenuProps) {
           )}
         </button>
 
-        {/* Account Management Trigger */}
         <div className="relative">
           <button
             type="button"
@@ -154,7 +151,6 @@ export default function AccountMenu({ compact = false }: AccountMenuProps) {
             />
           </button>
 
-          {/* M3 Dropdown Menu */}
           {menuOpen && (
             <div
               role="menu"
@@ -199,7 +195,7 @@ export default function AccountMenu({ compact = false }: AccountMenuProps) {
         </div>
       </div>
 
-      {/* M3 Change Password Dialog (portaled to body so header backdrop-blur doesn't trap fixed positioning) */}
+      {/* Dialog dipasang di body, karena backdrop-blur di header membuat posisi fixed terkurung */}
       {passwordModalOpen &&
         createPortal(
           <div

@@ -1,11 +1,8 @@
 // Halaman Saldo & Riwayat. Pemilik: Role 4 (Frontend Pengguna).
-// Panduan: docs/panduan/04-frontend-pengguna.md bagian "Halaman Saldo & Riwayat"
 //
-// Endpoint yang dipakai (dibuat Role 2):
+// Endpoint yang dipakai:
 //   GET /wallet               -> { balance }
 //   GET /wallet/transactions  -> [ { id, type, amount, note, createdAt, direction, counterparty } ]
-// Selama backend belum jadi, halaman ini akan menampilkan pesan "Belum dibuat: ..." dari backend.
-// Itu normal.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { api } from '../api.js';

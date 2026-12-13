@@ -4,8 +4,6 @@ Mahasiswa membayar di kantin memakai saldo digital. Admin mengisi saldo, penggun
 
 **Kasus khusus:** tombol "Bayar" bisa terkirim dua kali karena sinyal lemah, tapi saldo hanya boleh terpotong sekali. Saldo tidak boleh minus, dan transfer yang gagal di tengah harus mengembalikan saldo utuh. Solusi dan buktinya: [docs/arsitektur-draft.md](docs/arsitektur-draft.md) bagian 6, dan `backend/tests/wallet.db.test.js`.
 
-> **Anggota kelompok: mulai dari [docs/panduan/00-mulai-di-sini.md](docs/panduan/00-mulai-di-sini.md).**
-
 ## Yang dibutuhkan
 
 - **Cara A (Docker, disarankan):** Git, dan Docker Desktop (Windows/macOS) atau Docker Engine + plugin Docker Compose v2 (Linux). Cek dengan `docker --version` dan `docker compose version`. Node.js dan PostgreSQL tidak perlu dipasang.
@@ -179,8 +177,7 @@ frontend/
   src/components/             komponen bersama (AccountMenu, BalanceCard, Icons)
   src/pages/                  halaman (Login, Wallet, Pay, Admin)
 docs/
-  panduan/                    panduan kerja per role
-  arsitektur-draft.md         draft dokumen arsitektur + diagram
+  arsitektur-draft.md         dokumen arsitektur + diagram
   erd.md                      skema database & ERD
-  frontend-dan-docker.md      dokumentasi frontend M3 & Docker Compose
+  frontend-dan-docker.md      catatan tampilan frontend
 ```

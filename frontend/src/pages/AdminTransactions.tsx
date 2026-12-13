@@ -1,7 +1,6 @@
 // Halaman Semua Transaksi (admin). Pemilik: Role 5 (Frontend Admin).
-// Panduan: docs/panduan/05-frontend-admin-dokumen.md bagian "Halaman Semua Transaksi"
 //
-// Endpoint (dibuat Role 2): GET /admin/transactions
+// Endpoint: GET /admin/transactions
 //   -> [ { id, type, amount, note, createdAt, fromUser: { name } | null, toUser: { name } } ]
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
@@ -111,14 +110,13 @@ export default function AdminTransactions() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h1 className="m-0 text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">
             Semua Transaksi
           </h1>
           <p className="m-0 text-sm text-on-surface-variant">
-            Pantau seluruh aktivitas top up dan pembayaran mahasiswa secara real-time.
+            Daftar top up dan pembayaran, maksimal 200 transaksi terbaru.
           </p>
         </div>
         <button
@@ -132,7 +130,6 @@ export default function AdminTransactions() {
         </button>
       </div>
 
-      {/* M3 Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-m3-lg bg-surface-container-lowest border border-outline-variant p-4 flex items-center gap-3.5 shadow-elevation-1">
           <div className="w-11 h-11 rounded-m3-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
@@ -175,13 +172,11 @@ export default function AdminTransactions() {
         </div>
       </div>
 
-      {/* M3 Filter & Search Bar */}
       <section
         aria-label="Filter transaksi"
         className="rounded-m3-lg bg-surface-container-lowest border border-outline-variant p-4 shadow-elevation-1 space-y-3"
       >
         <div className="flex flex-col md:flex-row gap-3 md:items-center">
-          {/* Search Input */}
           <div className="relative flex-1">
             <SearchIcon className="w-4 h-4 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -194,7 +189,6 @@ export default function AdminTransactions() {
             />
           </div>
 
-          {/* Required <select> filter jenis (Semua / TOPUP / TRANSFER) */}
           <div className="flex items-center gap-2 shrink-0">
             <FilterIcon className="w-4 h-4 text-on-surface-variant shrink-0" />
             <label htmlFor="tx-type-filter" className="sr-only">
@@ -213,7 +207,6 @@ export default function AdminTransactions() {
           </div>
         </div>
 
-        {/* M3 Filter Chips */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter cepat jenis transaksi">
             {FILTER_OPTIONS.map((opt) => {
@@ -246,7 +239,6 @@ export default function AdminTransactions() {
         </div>
       </section>
 
-      {/* Error State */}
       {error && (
         <div
           role="alert"
@@ -269,14 +261,12 @@ export default function AdminTransactions() {
         </div>
       )}
 
-      {/* Loading State */}
       {loading && !txs && !error && (
         <div className="rounded-m3-lg bg-surface-container-lowest border border-outline-variant p-10 text-center text-sm text-on-surface-variant">
           Memuat semua transaksi...
         </div>
       )}
 
-      {/* Empty State */}
       {txs && !error && filtered.length === 0 && (
         <div className="rounded-m3-lg bg-surface-container-lowest border border-outline-variant p-10 text-center space-y-1">
           <div className="text-base font-semibold text-on-surface">Belum ada transaksi</div>
@@ -288,10 +278,9 @@ export default function AdminTransactions() {
         </div>
       )}
 
-      {/* Data Presentation: Desktop Table + Mobile Cards */}
       {txs && filtered.length > 0 && (
         <>
-          {/* Desktop M3 Data Table (>= 768px) */}
+          {/* Tabel desktop (>= 768px) */}
           <div className="hidden md:block rounded-m3-lg bg-surface-container-lowest border border-outline-variant shadow-elevation-1 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-sm">
@@ -359,7 +348,7 @@ export default function AdminTransactions() {
             </div>
           </div>
 
-          {/* Mobile M3 Transaction Cards (< 768px) */}
+          {/* Kartu mobile (< 768px) */}
           <div className="md:hidden space-y-3">
             {filtered.map((t) => {
               const isTopup = t.type === 'TOPUP';
@@ -413,7 +402,6 @@ export default function AdminTransactions() {
               );
             })}
 
-            {/* Mobile Total Summary Card */}
             <div className="rounded-m3-lg bg-primary-container text-on-primary-container p-4 flex items-center justify-between">
               <span className="text-sm font-medium">Total ({filtered.length} transaksi)</span>
               <span className="text-lg font-bold tabular-nums">{rupiah(totalFilteredAmount)}</span>

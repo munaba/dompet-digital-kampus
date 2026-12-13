@@ -1,9 +1,8 @@
 // Halaman Top Up (admin). Pemilik: Role 5 (Frontend Admin).
-// Panduan: docs/panduan/05-frontend-admin-dokumen.md bagian "Halaman Top Up"
 //
-// Endpoint (dibuat Role 2): POST /admin/topup
+// Endpoint: POST /admin/topup
 //   header: Idempotency-Key   body: { toEmail, amount, note? }
-// Endpoint pengguna (sudah jadi): GET /admin/users
+// Daftar pengguna: GET /admin/users
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from '../api.js';
@@ -163,7 +162,6 @@ export default function AdminTopup() {
 
   return (
     <div className="space-y-6">
-      {/* Page Intro */}
       <div className="flex flex-col gap-1">
         <h1 className="m-0 text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">
           Top Up Saldo
@@ -173,7 +171,6 @@ export default function AdminTopup() {
         </p>
       </div>
 
-      {/* M3 KPI Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="rounded-m3-lg bg-surface-container-lowest border border-outline-variant p-4 flex items-center gap-3.5 shadow-elevation-1">
           <div className="w-11 h-11 rounded-m3-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
@@ -200,9 +197,7 @@ export default function AdminTopup() {
         </div>
       </div>
 
-      {/* Main Responsive Grid: Form (Left/Top) + User Balances (Right/Bottom) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Form Card */}
         <section
           ref={formSectionRef}
           aria-labelledby="form-topup-heading"
@@ -262,7 +257,6 @@ export default function AdminTopup() {
                 onChange={(e) => handleFieldChange(setAmount, e.target.value)}
                 required
               />
-              {/* M3 Suggestion Chips for Quick Nominal */}
               <div className="flex flex-wrap gap-2 pt-0.5" aria-label="Pilihan nominal cepat">
                 {QUICK_AMOUNTS.map((preset) => {
                   const active = Number(amount) === preset;
@@ -325,7 +319,7 @@ export default function AdminTopup() {
                   </div>
                   {success.replayed && (
                     <div className="text-xs mt-0.5 opacity-90">
-                      Permintaan duplikat terdeteksi — hasil top up sebelumnya dikembalikan tanpa menambah saldo dua kali.
+                      Top up ini sudah diproses sebelumnya, jadi saldo tidak ditambah lagi.
                     </div>
                   )}
                 </div>
@@ -343,7 +337,6 @@ export default function AdminTopup() {
           </form>
         </section>
 
-        {/* User Balance Directory Card (Bonus: GET /admin/users + auto refresh) */}
         <section
           aria-labelledby="daftar-pengguna-heading"
           className="lg:col-span-7 rounded-m3-lg bg-surface-container-lowest border border-outline-variant p-5 sm:p-6 shadow-elevation-1 space-y-4"
@@ -368,7 +361,6 @@ export default function AdminTopup() {
             </button>
           </div>
 
-          {/* Search Field */}
           <div className="relative">
             <SearchIcon className="w-4 h-4 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -405,7 +397,7 @@ export default function AdminTopup() {
 
           {users && filteredUsers.length > 0 && (
             <>
-              {/* Desktop M3 Data Table (>= 768px) */}
+              {/* Tabel desktop (>= 768px) */}
               <div className="hidden md:block overflow-x-auto rounded-m3-md border border-outline-variant">
                 <table className="w-full border-collapse text-sm">
                   <thead>
@@ -453,7 +445,7 @@ export default function AdminTopup() {
                 </table>
               </div>
 
-              {/* Mobile M3 Stacked Cards (< 768px) */}
+              {/* Kartu mobile (< 768px) */}
               <div className="md:hidden space-y-2.5">
                 {filteredUsers.map((u) => {
                   const isSelected = u.email.toLowerCase() === toEmail.trim().toLowerCase();

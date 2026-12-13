@@ -1,4 +1,4 @@
-// Pemilik: Role 3 (Database & DevOps). Penjelasan lengkap: docs/panduan/03-database-devops.md
+// Pemilik: Role 3 (Database & DevOps). Penjelasan lengkap: docs/erd.md
 //
 // Catatan penting: aturan "saldo tidak boleh minus" juga dijaga di level database
 // lewat CHECK constraint di prisma/migrations/..._init/migration.sql

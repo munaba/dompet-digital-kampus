@@ -1,6 +1,5 @@
 // Halaman Bayar / Kirim saldo. Pemilik: Role 4 (Frontend Pengguna).
-// Panduan: docs/panduan/04-frontend-pengguna.md bagian "Halaman Bayar"
-
+//
 // keyRef + sending mencegah saldo terpotong dua kali kalau tombol Bayar tertekan ulang (lihat docs/arsitektur-draft.md bagian 6).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';

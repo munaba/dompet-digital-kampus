@@ -74,7 +74,6 @@ export default function AdminUsers() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h1 className="m-0 text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">
@@ -95,7 +94,6 @@ export default function AdminUsers() {
         </button>
       </div>
 
-      {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-m3-lg bg-surface-container-lowest border border-outline-variant p-4 flex items-center gap-3.5 shadow-elevation-1">
           <div className="w-11 h-11 rounded-m3-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
@@ -134,7 +132,6 @@ export default function AdminUsers() {
         </div>
       </div>
 
-      {/* Filter & Search Bar */}
       <section
         aria-label="Filter pengguna"
         className="rounded-m3-lg bg-surface-container-lowest border border-outline-variant p-4 shadow-elevation-1 flex flex-col sm:flex-row gap-3 sm:items-center"
@@ -172,7 +169,6 @@ export default function AdminUsers() {
         </div>
       </section>
 
-      {/* Error State */}
       {error && (
         <div
           role="alert"
@@ -192,24 +188,21 @@ export default function AdminUsers() {
         </div>
       )}
 
-      {/* Loading State */}
       {loading && !users && !error && (
         <div className="rounded-m3-lg bg-surface-container-lowest border border-outline-variant p-10 text-center text-sm text-on-surface-variant">
           Memuat daftar pengguna...
         </div>
       )}
 
-      {/* Empty State */}
       {users && !error && filtered.length === 0 && (
         <div className="rounded-m3-lg bg-surface-container-lowest border border-outline-variant p-10 text-center text-sm text-on-surface-variant">
           Tidak ada pengguna yang cocok dengan filter.
         </div>
       )}
 
-      {/* Responsive List: Desktop Table + Mobile Stacked Cards */}
       {users && filtered.length > 0 && (
         <>
-          {/* Desktop Table (>= 768px) */}
+          {/* Tabel desktop (>= 768px) */}
           <div className="hidden md:block rounded-m3-lg bg-surface-container-lowest border border-outline-variant shadow-elevation-1 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-sm">
@@ -253,7 +246,7 @@ export default function AdminUsers() {
             </div>
           </div>
 
-          {/* Mobile Stacked M3 Cards (< 768px) */}
+          {/* Kartu mobile (< 768px) */}
           <div className="md:hidden space-y-3">
             {filtered.map((u) => {
               const initial = (u.name || u.email || '?').charAt(0).toUpperCase();
