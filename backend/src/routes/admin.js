@@ -21,7 +21,7 @@ const transactionsQuerySchema = z.object({
   type: z.enum(["TOPUP", "TRANSFER"]).optional(),
 });
 
-// GET /api/admin/users  (SUDAH JADI, contoh pola endpoint)
+// GET /api/admin/users  -> semua pengguna + saldo
 router.get("/users", async (req, res) => {
   const users = await prisma.user.findMany({
     select: { id: true, name: true, email: true, role: true, balance: true },

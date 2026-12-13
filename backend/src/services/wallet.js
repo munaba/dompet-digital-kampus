@@ -1,5 +1,5 @@
 // INTI KASUS KHUSUS. Pemilik: Role 1 (Lead + Backend inti).
-// Penjelasan langkah demi langkah: docs/panduan/01-lead-backend-inti.md
+// Penjelasan: docs/arsitektur-draft.md bagian 6
 const { Prisma } = require("@prisma/client");
 const prisma = require("../db");
 const { HttpError } = require("../errors");

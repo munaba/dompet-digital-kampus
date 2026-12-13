@@ -1,6 +1,4 @@
-# Draft Dokumen Arsitektur: Dompet Digital Kampus
-
-> Ini **draft bahan**, bukan dokumen final. Setiap bagian ditulis ulang oleh pemiliknya dengan kata-kata sendiri sebelum dijadikan PDF (lihat tabel penulis di `panduan/05-frontend-admin-dokumen.md`). Diagram: salin blok `mermaid` ke https://mermaid.live lalu export PNG.
+# Dokumen Arsitektur: Dompet Digital Kampus
 
 ## 1. Diagram arsitektur
 
@@ -215,25 +213,19 @@ Bukti: `backend/tests/wallet.db.test.js` (6 test) dan `npm run demo:double-pay`.
 
 Keterbatasan terbesar sistem saat ini adalah backend dan database masing-masing hanya berjalan satu. Jika salah satunya mati, seluruh layanan berhenti dan pengguna tidak bisa membayar. Selain itu, pembayaran ke akun yang ramai seperti kantin harus antre karena mengubah baris saldo yang sama, dan sistem belum membatasi jumlah request dari setiap pengguna.
 
-Rincian keterbatasan saat ini:
+Keterbatasan lain:
 
-- Idempotency key disimpan selamanya di tabel transaksi; tidak ada masa kedaluwarsa.
-- Jika request pertama gagal, request ulang dengan key yang sama diproses dari awal (ini disengaja: pengguna bisa mencoba lagi).
-- Satu instance backend dan satu database: tidak ada redundansi; jika server mati, layanan berhenti.
-- Saldo akun populer (kantin) di-update di satu baris; pada beban sangat tinggi, baris ini menjadi titik antre (_hot row_).
-- Token JWT tidak bisa dicabut sebelum kedaluwarsa (8 jam).
-- Belum ada rate limiting dan audit log terpisah.
+- Idempotency key disimpan selamanya di tabel transaksi, tidak ada masa kedaluwarsa.
+- Jika request pertama gagal, request ulang dengan key yang sama diproses dari awal. Ini disengaja, supaya pengguna bisa mencoba lagi.
+- Token login (JWT) tidak bisa dicabut sebelum kedaluwarsa (8 jam).
+- Belum ada catatan admin mana yang melakukan top up.
 
 Jika pengguna bertambah 100x, langkah pertama adalah menjalankan beberapa backend di belakang load balancer. Beban terbagi merata, dan layanan tetap berjalan walaupun salah satu backend mati. Ini bisa dilakukan tanpa banyak mengubah kode, karena backend tidak menyimpan sesi login (memakai JWT).
 
 Berikutnya, read replica ditambahkan untuk melayani pembacaan data seperti riwayat transaksi, sehingga beban database utama berkurang. Pembayaran dan top up tetap diproses di database utama agar saldo selalu akurat. Terakhir, rate limiting membatasi jumlah request dari setiap pengguna supaya sistem tidak kewalahan saat ada yang mengirim request berlebihan.
 
-Rincian rencana:
+Perubahan lain yang akan dilakukan:
 
-- Jalankan **beberapa instance backend** di belakang load balancer (backend sudah stateless karena JWT).
-- **Connection pooling** (PgBouncer) dan **read replica** untuk query riwayat/admin, sementara transfer tetap ke primary.
-- Untuk akun penerima yang sangat ramai (kantin), catat kredit sebagai _ledger entry_ append-only lalu agregasi saldo secara berkala, supaya tidak antre di satu baris.
-- Pindahkan pengecekan idempotency cepat ke **Redis** (dengan TTL, mis. 24 jam) sebelum menyentuh database; UNIQUE di database tetap dipertahankan sebagai jaminan akhir.
-- **Rate limiting** per pengguna dan per IP; **pagination** di endpoint riwayat.
-- **Monitoring dan alert** (latensi, error rate, saldo negatif = 0 sebagai invariant), serta backup database terjadwal.
-- Partisi tabel transaksi per bulan jika volumenya sangat besar.
+- Uang masuk ke akun yang ramai seperti kantin dicatat sebagai baris baru, lalu dijumlahkan secara berkala, supaya pembayaran tidak antre di satu baris saldo.
+- Riwayat transaksi dibagi per halaman (pagination). Saat ini hanya 50 transaksi terbaru yang tampil.
+- Backup database dijalankan secara terjadwal.

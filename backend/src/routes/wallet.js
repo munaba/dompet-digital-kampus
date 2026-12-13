@@ -18,7 +18,7 @@ const transferSchema = z.object({
   note: z.string().max(100, "maksimal 100 karakter").optional(),
 });
 
-// POST /api/wallet/transfer  (SUDAH JADI - Role 1)
+// POST /api/wallet/transfer
 // 201 = transfer baru berhasil, 200 = request ulang (saldo tidak dipotong lagi)
 router.post("/transfer", async (req, res) => {
   const idempotencyKey = readIdempotencyKey(req);

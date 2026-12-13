@@ -31,7 +31,6 @@ export default function Login() {
 
   return (
     <div className="min-h-dvh w-full bg-surface text-on-surface flex flex-col justify-between p-4 sm:p-6">
-      {/* Top Utility Row */}
       <div className="w-full max-w-md mx-auto flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-m3-sm bg-primary text-on-primary flex items-center justify-center font-bold text-sm relative shadow-elevation-1">
@@ -52,7 +51,6 @@ export default function Login() {
         </button>
       </div>
 
-      {/* Centered M3 Login Card */}
       <main className="w-full max-w-md mx-auto my-8">
         <div className="rounded-m3-xl bg-surface-container-lowest border border-outline-variant p-6 sm:p-8 shadow-elevation-2 space-y-6">
           <div className="space-y-1.5">
@@ -131,7 +129,6 @@ export default function Login() {
         </div>
       </main>
 
-      {/* Subtle Footer */}
       <footer className="w-full max-w-md mx-auto text-center text-xs text-on-surface-variant">
         Dompet Digital Kampus
       </footer>
