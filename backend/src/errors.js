@@ -1,6 +1,6 @@
 const { ZodError } = require('zod');
 
-// Lempar ini dari route: throw new HttpError(409, 'Kursi sudah diambil')
+// Lempar ini dari route: throw new HttpError(422, 'Saldo tidak cukup')
 class HttpError extends Error {
   constructor(status, message) {
     super(message);

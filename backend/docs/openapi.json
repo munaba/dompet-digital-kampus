@@ -3,7 +3,7 @@
   "info": {
     "title": "Dompet Digital Kampus API",
     "version": "0.1.0",
-    "description": "Semua error berbentuk { \"error\": \"pesan\" }. Tambahkan endpoint tema di sini setiap kali membuat route baru."
+    "description": "Semua error berbentuk { \"error\": \"pesan\" }."
   },
   "servers": [
     {
